@@ -63,7 +63,10 @@ class Prefs(context: Context) {
 
     val voiceUrl: String get() = if (venice) Backend.VENICE.voiceUrl else sp.getString("voice_url", "")!!.trim()
     /** Empty means automatic: the server's first speech model (spec §7.2). */
-    val voiceModel: String get() = if (venice) Backend.VENICE.voiceModel else sp.getString("voice_model", "")!!.trim()
+    /** Venice: the speech model chosen in Settings, Whisper when none is; a server: its model, blank for the server's own. */
+    val voiceModel: String get() =
+        if (venice) sp.getString("venice_voice_model", "")!!.trim().ifEmpty { Backend.VENICE.voiceModel }
+        else sp.getString("voice_model", "")!!.trim()
     val voiceSilenceMs: Int get() = sp.getString("voice_silence", "2000")!!.toInt()
     val voiceHotwords: Boolean get() = sp.getBoolean("voice_hotwords", true)
     val llmUrl: String get() = if (venice) Backend.VENICE.llmUrl else sp.getString("llm_url", "")!!.trim()

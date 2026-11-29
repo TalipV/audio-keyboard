@@ -218,12 +218,36 @@ class WhisperClientTest {
     @Test fun veniceGetsPlainJsonAndNoHotwords() {
         // Venice refuses verbose_json with a 400 and ignores hotwords.
         handler = { reply(it, 200, """{"text":" مرحبا كيف حالك","duration":2.06}""") }
-        assertEquals(Outcome.Text("مرحبا كيف حالك"), venice().transcribe(wav, req))
+        assertEquals(Outcome.Text("مرحبا كيف حالك"), venice().transcribe(wav, req.copy(model = "openai/whisper-large-v3")))
         val body = requests.single().second
         assertTrue(body.contains("name=\"response_format\"\r\n\r\njson\r\n"))
         assertTrue(!body.contains("name=\"hotwords\""))
         assertTrue(body.contains("name=\"language\"\r\n\r\nar\r\n"))
         assertTrue(body.contains("name=\"prompt\""))
+    }
+
+    @Test fun veniceSendsOtherModelsOnlyTheDocumentedFields() {
+        // Venice's transcription schema: file, model, response_format, timestamps, language (additionalProperties: false).
+        for (model in listOf("elevenlabs/scribe-v2", "nvidia/parakeet-tdt-0.6b-v3", "fal-ai/wizper")) {
+            requests.clear()
+            handler = { reply(it, 200, """{"text":"Hallo zusammen","duration":1.2}""") }
+            assertEquals(model, Outcome.Text("Hallo zusammen"), venice().transcribe(wav, req.copy(model = model, language = "de", prompt = "Kontext")))
+            val body = requests.single().second
+            assertTrue(model, body.contains("name=\"model\"\r\n\r\n$model\r\n"))
+            assertTrue(model, body.contains("name=\"language\"\r\n\r\nde\r\n"))
+            assertTrue(model, body.contains("name=\"response_format\"\r\n\r\njson\r\n"))
+            assertTrue(model, !body.contains("name=\"temperature\""))
+            assertTrue(model, !body.contains("name=\"prompt\""))
+            assertTrue(model, !body.contains("name=\"hotwords\""))
+        }
+    }
+
+    @Test fun veniceWhisperKeepsTemperatureAndPrompt() {
+        handler = { reply(it, 200, """{"text":"Hallo"}""") }
+        venice().transcribe(wav, req.copy(model = "openai/whisper-large-v3", language = "de", prompt = "Kontext"))
+        val body = requests.single().second
+        assertTrue(body.contains("name=\"temperature\"\r\n\r\n0\r\n"))
+        assertTrue(body.contains("name=\"prompt\"\r\n\r\nKontext\r\n"))
     }
 
     @Test fun veniceAsksRomanizedArabicAgainButNotEnglish() {

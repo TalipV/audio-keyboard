@@ -8,6 +8,13 @@
         <item>venice</item>
         <item>server</item>
     </string-array>
+    <!-- Venice's speech models (GET /models?type=asr). One list serves as names and values: the ids are the names. -->
+    <string-array name="venice_voice_models" translatable="false">
+        <item>openai/whisper-large-v3</item>
+        <item>elevenlabs/scribe-v2</item>
+        <item>nvidia/parakeet-tdt-0.6b-v3</item>
+        <item>fal-ai/wizper</item>
+    </string-array>
     <string-array name="clip_lifetime_entries">
         <item>1 hour</item>
         <item>3 hours</item>

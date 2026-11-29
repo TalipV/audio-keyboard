@@ -272,7 +272,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         private fun showService() {
             val prefs = Prefs(requireContext())
             val venice = prefs.backend == Backend.VENICE
-            for (key in listOf("venice_key", "venice_llm_model")) findPreference<Preference>(key)?.isVisible = venice
+            for (key in listOf("venice_key", "venice_voice_model", "venice_llm_model")) findPreference<Preference>(key)?.isVisible = venice
             for (key in listOf("voice_url", "llm_url", "server_key", "voice_model", "llm_model")) findPreference<Preference>(key)?.isVisible = !venice
             findPreference<Preference>("venice_get_key")?.isVisible = venice && prefs.apiKey.isEmpty()
             if (venice) checkVenice() else {
@@ -531,6 +531,8 @@ private fun connectionReport(prefs: Prefs, clip: (String) -> ByteArray): String 
         val model = settingsModel.ifBlank { models.firstOrNull() } ?: return (lines + "No speech model on the server").joinToString("\n")
         lines += "Model: $model" + when {
             settingsModel.isBlank() -> " (automatic)"
+            // Venice lists only its private models here; Scribe is anonymized, not private, but works.
+            model !in models && prefs.backend == Backend.VENICE -> " (not one of Venice's private models)"
             model !in models -> " (not on the server!)"
             else -> ""
         }

@@ -73,12 +73,16 @@ class WhisperClient(
 
     private fun send(wav: ByteArray, req: TranscribeRequest, language: String?): Pair<Int, String> {
         val boundary = "kbd" + System.nanoTime()
+        // Venice documents only file, model, response_format, timestamps and language (additionalProperties: false);
+        // Whisper there has always taken temperature and prompt too, so only Whisper gets them. Other models (Scribe,
+        // Parakeet, Wizper) get the documented fields; a language they can't use is ignored, not refused.
+        val whisperExtras = !venice || "whisper" in req.model.lowercase()
         val fields = buildMap {
             put("model", req.model)
             if (language != null) put("language", language)
             put("response_format", if (venice) "json" else "verbose_json")
-            put("temperature", "0")
-            if (req.prompt.isNotBlank()) put("prompt", req.prompt)
+            if (whisperExtras) put("temperature", "0")
+            if (whisperExtras && req.prompt.isNotBlank()) put("prompt", req.prompt)
             // A named language gets only the hotwords written in its script: Latin ones romanize short Arabic ("Abshar").
             val hotwords = if (venice) null else if (language == null) req.hotwords
                 else req.hotwords?.split(',')?.map { it.trim() }?.filter { arabic(it) == (language == "ar") }?.joinToString(", ")

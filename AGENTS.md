@@ -20,7 +20,8 @@ In a fresh worktree, `.ultimate/worktree-setup.sh` links them from the main chec
 Every push to `main` runs `.github/workflows/android-apk.yml`: JVM tests, then a release APK signed with the keystore
 from the repo secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`),
 named `AudioKeyboard-<versionName>.apk`, with the run number as `versionCode`. It replaces the rolling pre-release
-`latest`. Bump `versionName` in `app/build.gradle.kts` for a new display version.
+`latest`. Bump `versionName` in `app/build.gradle.kts` for a new display version. Pull requests run the same tests plus
+`:app:assembleDebug`; they never publish an APK.
 
 ## Versioning
 
