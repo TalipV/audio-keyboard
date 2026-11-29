@@ -33,6 +33,7 @@
     <string name="pref_emoji_key">Show emoji key</string>
     <string name="pref_emoji_key_summary">Off: a wider space bar; hold the comma for emoji (no hint on the key)</string>
     <string name="cursor_control">Cursor control</string>
+    <string name="pref_voice_model_not_private">%1$s\n⚠ Not private: Venice only anonymizes what you send, and ElevenLabs may keep it. Choose another model for anything sensitive.</string>
     <string name="pref_voice_return_keys">Back to the keys when done</string>
     <string name="pref_voice_return_keys_summary">After dictation or ✦ has written its text, the letter keys come back. Off: the orb stays open for another go or ↶</string>
     <string name="pref_password_key_always">Password manager key everywhere</string>

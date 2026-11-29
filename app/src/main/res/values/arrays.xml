@@ -15,6 +15,13 @@
         <item>nvidia/parakeet-tdt-0.6b-v3</item>
         <item>fal-ai/wizper</item>
     </string-array>
+    <!-- What the list shows for venice_voice_models: Scribe is anonymized by Venice, not private. -->
+    <string-array name="venice_voice_model_names">
+        <item>openai/whisper-large-v3</item>
+        <item>elevenlabs/scribe-v2 ⚠ not private</item>
+        <item>nvidia/parakeet-tdt-0.6b-v3 (no Arabic)</item>
+        <item>fal-ai/wizper</item>
+    </string-array>
     <string-array name="clip_lifetime_entries">
         <item>1 hour</item>
         <item>3 hours</item>

@@ -159,9 +159,9 @@
                 app:key="voice_model" app:title="@string/pref_voice_model" />
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="llm_model" app:title="@string/pref_llm_model" />
-            <ListPreference app:defaultValue="" app:entries="@array/venice_voice_models"
+            <ListPreference app:defaultValue="" app:entries="@array/venice_voice_model_names"
                 app:entryValues="@array/venice_voice_models" app:iconSpaceReserved="false"
-                app:key="venice_voice_model" app:title="@string/pref_voice_model" app:useSimpleSummaryProvider="true" />
+                app:key="venice_voice_model" app:title="@string/pref_voice_model" />
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="venice_llm_model" app:title="@string/pref_llm_model" />
         </PreferenceCategory>

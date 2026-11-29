@@ -162,6 +162,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 if (on == false) clearClips() // turning it off forgets what was kept (§8.1)
                 true
             }
+            // The speech model, with a warning when it isn't one of Venice's private models.
+            findPreference<ListPreference>("venice_voice_model")?.summaryProvider =
+                Preference.SummaryProvider<ListPreference> { p ->
+                    val model = p.value.orEmpty().ifEmpty { Backend.VENICE.voiceModel }
+                    if (model in VENICE_NOT_PRIVATE) getString(R.string.pref_voice_model_not_private, model) else model
+                }
             findPreference<SwitchPreferenceCompat>("clipboard_screenshots")?.setOnPreferenceChangeListener { _, on ->
                 val ctx = requireContext()
                 if (on == true && !dev.yazin.keyboard.clip.ScreenshotWatcher.allowed(ctx)) {
@@ -503,6 +509,9 @@ private fun enabledLanguages(context: Context): String? {
     return imm.getEnabledInputMethodSubtypeList(ime, true)
         .joinToString(", ") { it.getDisplayName(context, context.packageName, context.applicationInfo) }
 }
+
+/** Venice speech models that are anonymized, not private: the provider may keep what is sent. */
+private val VENICE_NOT_PRIVATE = setOf("elevenlabs/scribe-v2")
 
 /** The id Android uses for this IME, e.g. "dev.yazin.keyboard/.ime.KeyboardService". */
 fun imeId(context: Context): String = ComponentName(context, KeyboardService::class.java).flattenToShortString()
