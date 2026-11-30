@@ -71,6 +71,13 @@ object Dimens {
     /** Gboard toolbar: first icon centre 22.4 dp from the leading edge, then one icon every 60.9 dp. */
     const val TOOLBAR_FIRST_CENTER = 22.4f
     const val TOOLBAR_SLOT = 60.9f
+    /**
+     * The keyboard toolbar's left icons (settings, clipboard, password key): 20% smaller than Gboard's, closer together
+     * and nearer the edge, as the owner asked. Panels' back arrows keep [TOOLBAR_FIRST_CENTER] and [TOOLBAR_ICON].
+     */
+    const val LEFT_TOOLBAR_ICON = 19.2f
+    const val LEFT_TOOLBAR_FIRST_CENTER = 18f
+    const val LEFT_TOOLBAR_SLOT = 44f
 
     /** Suggestion strip (measured): words between the leading icon and the trailing mic / undo chip. */
     const val STRIP_SP = 18f

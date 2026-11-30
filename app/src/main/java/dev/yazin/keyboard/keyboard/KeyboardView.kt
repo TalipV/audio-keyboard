@@ -512,9 +512,9 @@ class KeyboardView(
 
     private fun drawToolbar(c: Canvas) {
         if (stripBusy() && !toolbarRevealed) drawGrid(c)
-        else drawIcon(c, R.drawable.ic_settings, toolbarSlotX(0), headroom + toolbarHeight / 2, Dimens.TOOLBAR_ICON, colors.toolbarIcon)
-        if (clipboardIconVisible()) drawIcon(c, R.drawable.ic_clipboard, toolbarSlotX(1), headroom + toolbarHeight / 2, Dimens.TOOLBAR_ICON, colors.toolbarIcon)
-        if (showPasswords && clipboardIconVisible()) drawIcon(c, R.drawable.ic_key, toolbarSlotX(2), headroom + toolbarHeight / 2, Dimens.TOOLBAR_ICON, colors.toolbarIcon)
+        else drawIcon(c, R.drawable.ic_settings, toolbarSlotX(0), headroom + toolbarHeight / 2, Dimens.LEFT_TOOLBAR_ICON, colors.toolbarIcon)
+        if (clipboardIconVisible()) drawIcon(c, R.drawable.ic_clipboard, toolbarSlotX(1), headroom + toolbarHeight / 2, Dimens.LEFT_TOOLBAR_ICON, colors.toolbarIcon)
+        if (showPasswords && clipboardIconVisible()) drawIcon(c, R.drawable.ic_key, toolbarSlotX(2), headroom + toolbarHeight / 2, Dimens.LEFT_TOOLBAR_ICON, colors.toolbarIcon)
         when {
             toolbarRevealed || !autofill.isEmpty -> Unit
             strip.isNotEmpty() -> drawStrip(c)
@@ -725,12 +725,13 @@ class KeyboardView(
 
     /** Gboard's toolbar slots, counted from the leading edge (mirrored for Arabic). */
     private fun toolbarSlotX(slot: Int): Float {
-        val x = (Dimens.TOOLBAR_FIRST_CENTER + slot * Dimens.TOOLBAR_SLOT) * dp
+        val x = (Dimens.LEFT_TOOLBAR_FIRST_CENTER + slot * Dimens.LEFT_TOOLBAR_SLOT) * dp
         return if (barRtl) width - x else x
     }
 
     /** [lx] is mirrored, as [toolbarSlotX] without RTL. */
-    private fun onSlot(lx: Float, slot: Int) = abs(lx - (Dimens.TOOLBAR_FIRST_CENTER + slot * Dimens.TOOLBAR_SLOT) * dp) < Dimens.TOOLBAR_SLOT / 2 * dp
+    private fun onSlot(lx: Float, slot: Int) =
+        abs(lx - (Dimens.LEFT_TOOLBAR_FIRST_CENTER + slot * Dimens.LEFT_TOOLBAR_SLOT) * dp) < Dimens.LEFT_TOOLBAR_SLOT / 2 * dp
 
     /** LTR-equivalent x: the strip is laid out leading → trailing and mirrored for Arabic. */
     private fun mirror(x: Float) = if (barRtl) width - x else x
@@ -881,7 +882,7 @@ class KeyboardView(
 
     private fun chatChipRect(): RectF {
         val cy = headroom + toolbarHeight / 2
-        val start = (Dimens.TOOLBAR_FIRST_CENTER + (if (showPasswords) 2.5f else 1.5f) * Dimens.TOOLBAR_SLOT) * dp
+        val start = (Dimens.LEFT_TOOLBAR_FIRST_CENTER + (if (showPasswords) 2.5f else 1.5f) * Dimens.LEFT_TOOLBAR_SLOT) * dp
         textPaint.textSize = sp(Dimens.CHIP_SP)
         val end = minOf(stripEnd(), start + textPaint.measureText(chatChipLabel()) + 2 * Dimens.CHAT_CHIP_PAD * dp)
         val h = Dimens.UNDO_HEIGHT * dp / 2
