@@ -578,7 +578,9 @@ class KeyboardService : InputMethodService(), Editor.Host {
         inputType = info.inputType
         mode = InputModes.of(info.inputType, info.imeOptions)
         editor.multiline = info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
-        editor.composingEnabled = mode.suggestions
+        // A word is only held open (composing) when something may still change it: with suggestions and autocorrect
+        // both off, letters go straight in as plain text (no underline at all). Text shortcuts read the plain text.
+        editor.composingEnabled = mode.suggestions && (prefs.suggestions || prefs.autocorrect)
         editor.underline = prefs.underlineWord
         editor.autoSpace = mode.field == Field.TEXT // glide spec §3.3: no automatic spaces in email and URL fields
         editor.start(info.initialSelStart, sameField)
