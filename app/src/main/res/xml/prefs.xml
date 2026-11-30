@@ -18,6 +18,9 @@
             <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false"
                 app:key="glide" app:summary="@string/pref_glide_summary"
                 app:title="@string/pref_glide" />
+            <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false"
+                app:key="underline_word" app:summary="@string/pref_underline_word_summary"
+                app:title="@string/pref_underline_word" />
             <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false"
                 app:key="space_swipe" app:summary="@string/pref_space_swipe_summary"
                 app:title="@string/pref_space_swipe" />

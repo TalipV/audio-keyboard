@@ -31,6 +31,7 @@ class Prefs(context: Context) {
     val numberRow: Boolean get() = sp.getBoolean("number_row", true)
     val easternDigits: Boolean get() = sp.getBoolean("eastern_digits", false)
     val glide: Boolean get() = sp.getBoolean("glide", true)
+    val underlineWord: Boolean get() = sp.getBoolean("underline_word", false)
     val spaceSwipe: Boolean get() = sp.getBoolean("space_swipe", true)
     val spaceCursor: Boolean get() = sp.getBoolean("space_cursor", true)
     val emojiKey: Boolean get() = sp.getBoolean("emoji_key", true)

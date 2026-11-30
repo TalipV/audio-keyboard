@@ -579,6 +579,7 @@ class KeyboardService : InputMethodService(), Editor.Host {
         mode = InputModes.of(info.inputType, info.imeOptions)
         editor.multiline = info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
         editor.composingEnabled = mode.suggestions
+        editor.underline = prefs.underlineWord
         editor.autoSpace = mode.field == Field.TEXT // glide spec §3.3: no automatic spaces in email and URL fields
         editor.start(info.initialSelStart, sameField)
         learning = mode.learning

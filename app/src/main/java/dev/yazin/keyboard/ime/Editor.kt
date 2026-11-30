@@ -1,5 +1,6 @@
 package dev.yazin.keyboard.ime
 
+import android.text.SpannableString
 import android.view.KeyEvent
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
@@ -31,6 +32,12 @@ class Editor(private val host: Host) {
 
     var multiline = false
     var composingEnabled = true
+    /**
+     * Whether the word being typed shows underlined. Android underlines composing text an IME sends as a plain String;
+     * sent as a SpannableString it adds no style of its own, so the word looks like the rest. Suggestions and
+     * autocorrect work the same either way.
+     */
+    var underline = true
     /** Glides put spaces in automatically (not in email and URL fields). */
     var autoSpace = true
 
@@ -82,7 +89,7 @@ class Editor(private val host: Host) {
         }
         word.append(s)
         repeat(s.length) { touches += touch }
-        if (plainWords) ic.commitText(s, 1) else ic.setComposingText(word, 1)
+        if (plainWords) ic.commitText(s, 1) else ic.setComposingText(composing(), 1)
         expect(cursor + s.length, composing = !plainWords)
     }
 
@@ -93,7 +100,7 @@ class Editor(private val host: Host) {
         word.clear(); touches.clear()
         word.append(s)
         repeat(s.length) { touches += null }
-        if (plainWords) ic.commitText(s, 1) else ic.setComposingText(word, 1)
+        if (plainWords) ic.commitText(s, 1) else ic.setComposingText(composing(), 1)
         expect(cursor + s.length, composing = !plainWords)
         glided = true
     }
@@ -341,7 +348,7 @@ class Editor(private val host: Host) {
             when {
                 plainWords -> ic.deleteSurroundingText(n, 0)
                 word.isEmpty() -> ic.commitText("", 1)
-                else -> ic.setComposingText(word, 1)
+                else -> ic.setComposingText(composing(), 1)
             }
             expect(cursor - n, composing = word.isNotEmpty() && !plainWords)
             return false
@@ -406,6 +413,9 @@ class Editor(private val host: Host) {
         return true
     }
 
+    /** The word in progress as composing text: plain (Android underlines it) or styled (no underline). */
+    private fun composing(): CharSequence = if (underline) word else SpannableString(word)
+
     /** Gboard re-opens the word the cursor lands at the end of, so its suggestions come back. */
     fun resumeWord(): Boolean {
         if (!composingEnabled || plainWords || selectionLength != 0 || word.isNotEmpty()) return false
@@ -416,7 +426,15 @@ class Editor(private val host: Host) {
         while (i > 0 && isWordChar(before[i - 1].toString())) i--
         if (i == before.length) return false
         val w = before.substring(i)
-        ic.setComposingRegion(cursor - w.length, cursor)
+        if (underline) {
+            ic.setComposingRegion(cursor - w.length, cursor)
+        } else {
+            // A composing region gets Android's underline; the same text set again over it, styled, takes it off.
+            ic.beginBatchEdit()
+            ic.setComposingRegion(cursor - w.length, cursor)
+            ic.setComposingText(SpannableString(w), 1)
+            ic.endBatchEdit()
+        }
         before.setLength(i)
         word.append(w)
         repeat(w.length) { touches += null }

@@ -26,6 +26,8 @@
     <string name="pref_eastern_digits">Arabic digits</string>
     <string name="pref_glide">Enable glide typing</string>
     <string name="pref_glide_summary">Type by sliding from letter to letter</string>
+    <string name="pref_underline_word">Underline the word being typed</string>
+    <string name="pref_underline_word_summary">Android\'s mark for a word the keyboard may still change (suggestions, autocorrect). Off: it looks like the rest of the text; both work the same</string>
     <string name="pref_space_swipe">Swipe space to change language</string>
     <string name="pref_space_swipe_summary">Slide along the space bar to switch between your keyboard languages</string>
     <string name="pref_space_cursor">Hold space for cursor control</string>
