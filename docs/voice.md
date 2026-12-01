@@ -201,4 +201,4 @@ Without a detected language or `avg_logprob`, the Speaches checks can't run. Wit
 
 - Gulf Arabic that Whisper translates into real English can't be caught on Venice: there are no scores to compare.
 - No word hints on Venice, and no `avg_logprob` phrase guard: the endpointer is the only defence against "you" and "شكرا للمشاهدة" on silence.
-- The speech model is fixed to `openai/whisper-large-v3`. Of Venice's other private speech models, `nvidia/parakeet-tdt-0.6b-v3` has no Arabic, and `fal-ai/wizper` translated مرحبا كيف حالك to "Hello, how are you?" (it is faster: 1.2–1.6 s against 1.5–2.9 s).
+- The speech model is `openai/whisper-large-v3` unless Settings picks another (`elevenlabs/scribe-v2`, which is anonymized, not private, or `fal-ai/wizper`; NVIDIA's `nvidia/parakeet-tdt-0.6b-v3` is not offered, and has no Arabic anyway). `fal-ai/wizper` translated مرحبا كيف حالك to "Hello, how are you?" (it is faster: 1.2–1.6 s against 1.5–2.9 s).

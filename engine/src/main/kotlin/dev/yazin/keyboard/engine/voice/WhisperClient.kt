@@ -75,7 +75,7 @@ class WhisperClient(
         val boundary = "kbd" + System.nanoTime()
         // Venice documents only file, model, response_format, timestamps and language (additionalProperties: false);
         // Whisper there has always taken temperature and prompt too, so only Whisper gets them. Other models (Scribe,
-        // Parakeet, Wizper) get the documented fields; a language they can't use is ignored, not refused.
+        // Wizper) get the documented fields; a language they can't use is ignored, not refused.
         val whisperExtras = !venice || "whisper" in req.model.lowercase()
         val fields = buildMap {
             put("model", req.model)

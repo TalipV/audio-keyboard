@@ -2,6 +2,7 @@ package dev.yazin.keyboard.settings
 
 import android.content.Context
 import androidx.preference.PreferenceManager
+import dev.yazin.keyboard.R
 import dev.yazin.keyboard.engine.Backend
 import dev.yazin.keyboard.engine.clip.ClipStore
 import dev.yazin.keyboard.engine.llm.LlmCall
@@ -9,7 +10,7 @@ import dev.yazin.keyboard.engine.llm.LlmClient
 import dev.yazin.keyboard.engine.voice.WhisperClient
 
 /** Typed reads of the settings screen's values. Defaults must match res/xml/prefs.xml. */
-class Prefs(context: Context) {
+class Prefs(private val context: Context) {
     private val sp = PreferenceManager.getDefaultSharedPreferences(context)
 
     init {
@@ -64,9 +65,13 @@ class Prefs(context: Context) {
 
     val voiceUrl: String get() = if (venice) Backend.VENICE.voiceUrl else sp.getString("voice_url", "")!!.trim()
     /** Empty means automatic: the server's first speech model (spec §7.2). */
-    /** Venice: the speech model chosen in Settings, Whisper when none is; a server: its model, blank for the server's own. */
+    /**
+     * Venice: the speech model chosen in Settings, Whisper when none is or the choice is no longer offered (NVIDIA's
+     * Parakeet was removed); a server: its model, blank for the server's own.
+     */
     val voiceModel: String get() =
-        if (venice) sp.getString("venice_voice_model", "")!!.trim().ifEmpty { Backend.VENICE.voiceModel }
+        if (venice) sp.getString("venice_voice_model", "")!!.trim()
+            .takeIf { it in context.resources.getStringArray(R.array.venice_voice_models) } ?: Backend.VENICE.voiceModel
         else sp.getString("voice_model", "")!!.trim()
     val voiceSilenceMs: Int get() = sp.getString("voice_silence", "2000")!!.toInt()
     val voiceHotwords: Boolean get() = sp.getBoolean("voice_hotwords", true)

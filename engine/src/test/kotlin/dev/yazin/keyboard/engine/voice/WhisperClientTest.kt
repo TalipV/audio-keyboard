@@ -228,7 +228,7 @@ class WhisperClientTest {
 
     @Test fun veniceSendsOtherModelsOnlyTheDocumentedFields() {
         // Venice's transcription schema: file, model, response_format, timestamps, language (additionalProperties: false).
-        for (model in listOf("elevenlabs/scribe-v2", "nvidia/parakeet-tdt-0.6b-v3", "fal-ai/wizper")) {
+        for (model in listOf("elevenlabs/scribe-v2", "fal-ai/wizper")) {
             requests.clear()
             handler = { reply(it, 200, """{"text":"Hallo zusammen","duration":1.2}""") }
             assertEquals(model, Outcome.Text("Hallo zusammen"), venice().transcribe(wav, req.copy(model = model, language = "de", prompt = "Kontext")))
