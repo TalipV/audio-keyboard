@@ -203,5 +203,13 @@
             android:targetPackage="dev.yazin.keyboard" />
     </Preference>
 
+    <PreferenceScreen app:icon="@drawable/ic_pref_preferences" app:key="screen_backup"
+        app:summary="@string/pref_screen_backup_summary" app:title="@string/pref_screen_backup">
+        <Preference app:iconSpaceReserved="false" app:key="backup_export"
+            app:summary="@string/backup_export_summary" app:title="@string/backup_export" />
+        <Preference app:iconSpaceReserved="false" app:key="backup_import"
+            app:summary="@string/backup_import_summary" app:title="@string/backup_import" />
+    </PreferenceScreen>
+
     <Preference app:icon="@drawable/ic_pref_about" app:key="about" app:title="@string/pref_about" />
 </PreferenceScreen>

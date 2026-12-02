@@ -98,8 +98,39 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         /** The screen-context steps, open until the service is on. */
         private var screenSetup: AlertDialog? = null
 
+        // Settings → Backup: Android's file picker chooses where the backup goes and which one comes back.
+        private val exportBackup = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            uri ?: return@registerForActivityResult
+            val ctx = context ?: return@registerForActivityResult
+            val ok = runCatching { BackupFile.export(ctx, uri) }.isSuccess
+            android.widget.Toast.makeText(ctx, if (ok) R.string.backup_exported else R.string.backup_export_failed, android.widget.Toast.LENGTH_LONG).show()
+        }
+        private val importBackup = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+            uri ?: return@registerForActivityResult
+            val ctx = context ?: return@registerForActivityResult
+            AlertDialog.Builder(ctx).setTitle(R.string.backup_import).setMessage(R.string.backup_import_confirm)
+                .setPositiveButton(R.string.backup_import) { _, _ ->
+                    val result = runCatching { BackupFile.import(ctx, uri) }
+                    val message = result.fold(
+                        { getString(R.string.backup_imported, it.settings, it.shortcuts, it.words) },
+                        { if (it is IllegalArgumentException) getString(R.string.backup_not_a_backup) else getString(R.string.backup_import_failed) },
+                    )
+                    android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_LONG).show()
+                    if (result.isSuccess) activity?.recreate() // show the imported values
+                }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.prefs, rootKey)
+            findPreference<Preference>("backup_export")?.setOnPreferenceClickListener {
+                exportBackup.launch("keyboard-settings-" + java.time.LocalDate.now() + ".json")
+                true
+            }
+            findPreference<Preference>("backup_import")?.setOnPreferenceClickListener {
+                importBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                true
+            }
             findPreference<Preference>("languages")?.setOnPreferenceClickListener {
                 startActivity(languagesIntent(requireContext()))
                 true
