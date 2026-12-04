@@ -31,12 +31,17 @@ named `AudioKeyboard-<versionName>.apk`, with the run number as `versionCode`. I
   installs as an update. The `7` in `app/build.gradle.kts` is only for local builds; leave it.
 - **Raising the version is the agent's job.** Whenever a change to the app lands on `main`, raise `versionName` in the
   same commit, once per push, at the highest level any of the pushed changes needs:
-  - **PATCH** (`0.8.0` → `0.8.1`): bug fixes, text fixes, small UI polish.
+  - **PATCH** (`0.8.0` → `0.8.1`): bug fixes, text fixes, small UI polish, and **every other change to code or
+    resources that ends up in the APK**, however small and even without a visible effect (refactoring, renames,
+    comments in shipped code).
   - **MINOR** (`0.8.1` → `0.9.0`): new features, noticeable behaviour changes, and changes that break stored data or
     settings.
   - **MAJOR**: only when the user asks for it.
-  - **No bump**: changes that do not reach the app (tests, docs, CI, refactoring without a behaviour change).
-- **When in doubt** (PATCH or MINOR, bump or not), ask the user before committing.
+  - **No bump**: only changes that do not reach the APK at all: tests, docs, CI workflows, build tooling outside the
+    app. If any file that is compiled or packaged into the APK changed, the version goes up (at least PATCH), so the
+    version always tells whether the app's code changed.
+- **When in doubt** (PATCH or MINOR), ask the user before committing. Bump or not is never in doubt: APK content
+  changed → bump.
 - Name the new version in the commit message body (e.g. `Version 0.9.0.`).
 
 ## Commit directly to `main`
