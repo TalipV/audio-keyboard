@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German: only the update check so far; everything else falls back to English (values/strings.xml). -->
+<resources>
+    <string name="update_title">Update verfügbar</string>
+    <string name="update_message">Installiert: %1$s\nNeu: %2$s</string>
+    <string name="update_open_download_page">Downloadseite öffnen</string>
+    <string name="update_skip_version">Version überspringen</string>
+</resources>

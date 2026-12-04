@@ -136,6 +136,8 @@ jobs:
         with:
           tag_name: latest
           target_commitish: ${{ github.sha }}
+          # The app's update check (UpdateCheck, engine ReleaseVersion) reads the version from this title:
+          # it must keep starting with APP_VERSION, the first dotted number in it.
           name: ${{ env.APP_VERSION }} (Build ${{ github.run_number }}, ${{ env.BUILD_DATE }})
           body: |
             Automatischer Build von `main` — Commit ${{ github.sha }}

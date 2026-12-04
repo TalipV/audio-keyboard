@@ -16,6 +16,7 @@ import dev.yazin.keyboard.settings.Prefs
 import dev.yazin.keyboard.settings.SettingsActivity
 import dev.yazin.keyboard.settings.imeId
 import dev.yazin.keyboard.settings.languagesIntent
+import dev.yazin.keyboard.update.UpdateCheck
 import dev.yazin.keyboard.voice.PermissionActivity
 
 /** Gboard-style first-run steps plus a field to try the keyboard. Extra "focus"=true opens it with the keyboard up. */
@@ -49,6 +50,12 @@ class SetupActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        UpdateCheck.onMainScreenShown(this)
+    }
+
+    override fun onPause() {
+        UpdateCheck.onMainScreenHidden(this)
+        super.onPause()
     }
 
     // The input-method picker is a dialog: refresh when it closes and focus returns.

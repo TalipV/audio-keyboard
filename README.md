@@ -73,6 +73,7 @@ And it's private by design: nothing goes to Google, there's no analytics, and th
 - Text shortcuts (as Samsung's): type "mfg" or the first digits of your number and the full text shows in the strip.
 - Clipboard history with copied images and, optionally, new screenshots (as Samsung's keyboard offers them).
 - Settings → Backup: export and import every setting, the text shortcuts and the dictionary words (never the API keys).
+- Update check: the app's main screen says when the rolling release has a newer version (open the download page, or skip it).
 - Personal dictionary, learned words, clipboard history with pins, number row, adjustable height, haptics and sound.
 - Password-manager key and inline autofill chips (1Password, Google) in sign-in fields.
 - Respects incognito and password fields: nothing is learned, read or sent there, and ✦ and the mic hide themselves.
