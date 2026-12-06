@@ -539,7 +539,7 @@ class KeyboardService : InputMethodService(), Editor.Host {
             v, v.iconPainter, EmojiCatalog::get, EmojiCatalog::index, EmojiStore.get(this), remember = { learning },
             onEmoji = ::onEmoji, onBack = { closeEmojiSearch(toPanel = true) },
         )
-        clipSheet = ClipboardSheet(v, v.iconPainter, ::clipItems, { prefs.clipboard }, ::onClipPaste, ::onClipPin, ::onClipDelete, onBack = ::closeSheet)
+        clipSheet = ClipboardSheet(v, v.iconPainter, ::clipItems, { prefs.clipboard }, ::onClipPaste, ::onClipPin, ::onClipDelete, onBack = ::closeSheet, onClearAll = ::onClipClearAll)
         chatSheet = ChatSheet(v, v.iconPainter, { chatInfo?.takeIf { it.key == chat && ChatPrivacy.unlocked() } }, chatActions)
         return FrameLayout(this).apply {
             addView(v)
@@ -1095,6 +1095,14 @@ class KeyboardService : InputMethodService(), Editor.Host {
         clips.pin(item.key, pinned)
         ClipFile.save(this)
         clipSheet?.refresh()
+    }
+
+    /** The panel's trash can, confirmed: every clip and its image, pinned ones too. Pending dictations stay. */
+    private fun onClipClearAll() {
+        clips.clear()
+        ClipFile.save(this)
+        clipSheet?.refresh()
+        updateStrip()
     }
 
     private fun onClipDelete(item: ClipItem) {

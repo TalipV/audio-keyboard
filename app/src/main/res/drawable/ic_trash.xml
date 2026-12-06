@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain trash can (drawn for this keyboard): lid with handle, body with two slats. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M9,3h6v2h5v2H4V5h5V3zM6,8h12l-1,13H7L6,8zM9.5,10.5v8h1.5v-8H9.5zM13,10.5v8h1.5v-8H13z" />
+</vector>

@@ -169,6 +169,8 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="clip_pin">Pin</string>
     <string name="clip_unpin">Unpin</string>
     <string name="clip_delete">Delete</string>
+    <string name="clip_clear_all">Delete all</string>
+    <string name="clip_clear_all_confirm">Delete all clips, pinned ones too?</string>
     <string name="orb_ask">What should I write?</string>
     <string name="orb_ask_no_screen">Screen off · what should I write?</string>
     <string name="orb_screen_turn_on">Turn on screen context</string>

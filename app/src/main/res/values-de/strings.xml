@@ -5,4 +5,6 @@
     <string name="update_message">Installiert: %1$s\nNeu: %2$s</string>
     <string name="update_open_download_page">Downloadseite öffnen</string>
     <string name="update_skip_version">Version überspringen</string>
+    <string name="clip_clear_all">Alle löschen</string>
+    <string name="clip_clear_all_confirm">Alle Einträge löschen, auch angepinnte?</string>
 </resources>

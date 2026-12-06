@@ -40,6 +40,8 @@ class ClipboardSheet(
     private val onPin: (ClipItem, Boolean) -> Unit,
     private val onDelete: (ClipItem) -> Unit,
     private val onBack: () -> Unit,
+    /** The trash can in the header, once confirmed: every clip goes, pinned ones too (pending dictations stay). */
+    private val onClearAll: () -> Unit = {},
 ) : Sheet {
     /** [rect] is in content coordinates, left to right from the area's leading edge. */
     private class Card(val item: ClipItem, val rect: RectF) {
@@ -66,6 +68,9 @@ class ClipboardSheet(
     private var actionsFor: Card? = null
     private var dragged = false
     private var onBackArrow = false
+    private var onTrash = false
+    /** The trash can was tapped: the header asks before anything is deleted. */
+    private var confirmClear = false
     private var consumed = false
     private val longPress = Runnable {
         actionsFor = pressed
@@ -74,6 +79,7 @@ class ClipboardSheet(
     }
 
     fun onOpen() {
+        confirmClear = false
         refresh()
         scroll.scrollTo(0f)
     }
@@ -120,8 +126,17 @@ class ClipboardSheet(
                     view.invalidate()
                     return
                 }
+                if (confirmClear) { // the question is up: answer it, or tap anywhere else to drop it
+                    val (yes, no) = confirmRects()
+                    confirmClear = false
+                    consumed = true
+                    if (yes.contains(e.x, e.y)) onClearAll() else if (!no.contains(e.x, e.y) && !headerRow().contains(e.x, e.y)) consumed = false
+                    view.invalidate()
+                    if (consumed) return
+                }
                 if (headerRow().contains(e.x, e.y)) {
                     onBackArrow = abs(e.x - backX()) < Dimens.TOOLBAR_SLOT / 2 * dp
+                    onTrash = hasClips() && abs(e.x - trashX()) < Dimens.TOOLBAR_SLOT / 2 * dp
                     return
                 }
                 scroll.down(e)
@@ -142,6 +157,12 @@ class ClipboardSheet(
                 view.removeCallbacks(longPress)
                 if (consumed) return
                 if (onBackArrow) return onBack()
+                if (onTrash) {
+                    onTrash = false
+                    confirmClear = true
+                    view.invalidate()
+                    return
+                }
                 scroll.up(e)
                 if (!dragged) pressed?.let { onPaste(it.item) }
                 pressed = null
@@ -152,6 +173,8 @@ class ClipboardSheet(
     }
 
     override fun cancel() {
+        confirmClear = false
+        onTrash = false
         view.removeCallbacks(longPress)
         pressed = null
         actionsFor = null
@@ -195,6 +218,32 @@ class ClipboardSheet(
 
     private fun backX() = sx(Dimens.TOOLBAR_FIRST_CENTER * dp)
 
+    /** The trash can at the trailing end of the header row. */
+    private fun trashX() = sx(area.width() - Dimens.TOOLBAR_FIRST_CENTER * dp)
+
+    /** Copied clips to delete (pending dictations aren't clips). */
+    private fun hasClips() = items().any { it.kind != ClipItem.Kind.DICTATION }
+
+    /** The question's "Delete all" and "Cancel" pills, at the trailing end of the header row. */
+    private fun confirmRects(): Pair<RectF, RectF> {
+        val row = headerRow()
+        text.textSize = sp(Dimens.PANEL_PILL_SP)
+        val pad = Dimens.PANEL_PILL_PAD * dp
+        val h = Dimens.PANEL_PILL_HEIGHT * dp
+        val gap = Dimens.CLIP_GAP * dp
+        val yesW = text.measureText(ctx.getString(R.string.clip_clear_all)) + 2 * pad
+        val noW = text.measureText(ctx.getString(android.R.string.cancel)) + 2 * pad
+        val end = Dimens.CLIP_MARGIN * dp
+        // laid out from the trailing edge: [Cancel][Delete all] (mirrored for RTL by sx)
+        val yesA = sx(row.width() - end - yesW)
+        val yesB = sx(row.width() - end)
+        val noA = sx(row.width() - end - yesW - gap - noW)
+        val noB = sx(row.width() - end - yesW - gap)
+        val cy = row.centerY()
+        return RectF(minOf(yesA, yesB), cy - h / 2, maxOf(yesA, yesB), cy + h / 2) to
+            RectF(minOf(noA, noB), cy - h / 2, maxOf(noA, noB), cy + h / 2)
+    }
+
     private fun screenRect(card: Card, top: Float): RectF {
         val a = sx(card.rect.left)
         val b = sx(card.rect.right)
@@ -231,11 +280,34 @@ class ClipboardSheet(
         if (rtl) { c.save(); c.scale(-1f, 1f, bx, row.centerY()) } // the arrow points back, which is right in Arabic
         icons.draw(c, R.drawable.ic_arrow_back, bx, row.centerY(), Dimens.TOOLBAR_ICON, colors.toolbarIcon)
         if (rtl) c.restore()
+        if (confirmClear) return drawConfirm(c, row, colors)
         text.textSize = sp(Dimens.CLIP_TITLE_SP)
         text.color = colors.label
         text.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
         val fm = text.fontMetrics
         c.drawText(ctx.getString(R.string.clip_title), sx(Dimens.CLIP_TITLE_X * dp), row.centerY() - (fm.ascent + fm.descent) / 2, text)
+        text.textAlign = Paint.Align.LEFT
+        if (hasClips()) icons.draw(c, R.drawable.ic_trash, trashX(), row.centerY(), Dimens.TOOLBAR_ICON, colors.toolbarIcon)
+    }
+
+    /** "Delete all clips, pinned ones too?" with [Cancel] [Delete all] in place of the title and the trash can. */
+    private fun drawConfirm(c: Canvas, row: RectF, colors: KeyboardColors) {
+        val (yes, no) = confirmRects()
+        text.textSize = sp(Dimens.PANEL_PILL_SP)
+        text.color = colors.label
+        text.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        val fm = text.fontMetrics
+        val start = sx(Dimens.CLIP_TITLE_X * dp)
+        val room = abs(minOf(no.left, no.right).let { if (rtl) start - maxOf(no.left, no.right) else it - start }) - Dimens.CLIP_GAP * dp
+        val question = TextUtils.ellipsize(ctx.getString(R.string.clip_clear_all_confirm), text, room.coerceAtLeast(0f), TextUtils.TruncateAt.END).toString()
+        c.drawText(question, start, row.centerY() - (fm.ascent + fm.descent) / 2, text)
+        text.textAlign = Paint.Align.CENTER
+        for ((r, label, strong) in listOf(Triple(no, ctx.getString(android.R.string.cancel), false), Triple(yes, ctx.getString(R.string.clip_clear_all), true))) {
+            fill.color = if (strong) colors.accent else colors.letterKey
+            c.drawRoundRect(r, r.height() / 2, r.height() / 2, fill)
+            text.color = if (strong) colors.onAccent else colors.label
+            c.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2, text)
+        }
         text.textAlign = Paint.Align.LEFT
     }
 
