@@ -16,9 +16,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Looks for a newer version in GitHub's rolling release "latest" whenever the main screen (SetupActivity) comes to the
- * foreground, and says so there with a dialog that only its buttons close: open the download page, or skip that version
- * for good. Never anywhere else (not over other apps, not over the keyboard). Problems are only logged.
+ * Looks for a newer version in GitHub's rolling release "latest" whenever one of the app's own screens comes to the
+ * foreground (the main screen SetupActivity, and SettingsActivity, which the keyboard's gear opens), and says so there
+ * with a dialog that only its buttons close: open the download page, or skip that version for good. Never anywhere
+ * else (not over other apps, not over the keyboard). Problems are only logged.
  */
 object UpdateCheck {
     /** From `git remote get-url origin`: the owner's fork, whose CI publishes the APK. */

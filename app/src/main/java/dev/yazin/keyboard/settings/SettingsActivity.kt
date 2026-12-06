@@ -59,6 +59,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
     }
 
+    // The update check runs on the settings too (the gear in the keyboard opens them), not only on the main screen.
+    override fun onResume() {
+        super.onResume()
+        dev.yazin.keyboard.update.UpdateCheck.onMainScreenShown(this)
+    }
+
+    override fun onPause() {
+        dev.yazin.keyboard.update.UpdateCheck.onMainScreenHidden(this)
+        super.onPause()
+    }
+
     companion object {
         private const val EXTRA_SCREEN_SETUP = "screen_setup"
         private const val EXTRA_OPEN = "open"
