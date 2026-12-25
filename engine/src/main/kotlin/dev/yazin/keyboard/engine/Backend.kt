@@ -18,7 +18,7 @@ enum class Backend(val voiceUrl: String, val llmUrl: String, val voiceModel: Str
      * Venice AI, one key for both. It rejects JSON keys it doesn't know (llama-server's `chat_template_kwargs` is a 400),
      * transcribes only to plain `json` (no language, no segments) and ignores `hotwords`.
      */
-    VENICE("https://api.venice.ai/api", "https://api.venice.ai/api", "openai/whisper-large-v3", "deepseek-v4-1-flash");
+    VENICE("https://api.venice.ai/api", "https://api.venice.ai/api", "openai/whisper-large-v3", "deepseek-v4-1-flash-1214");
 
     companion object {
         /** Shown instead of sending a request Venice would refuse. */

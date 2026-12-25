@@ -101,20 +101,29 @@ class LlmClient(
         return obj?.get("text") as? String
     }
 
-    /** The server's model ids, in its order. On Venice only those ✦ can use: private, held to a schema, able not to think. */
+    /**
+     * The server's model ids, in its order. On Venice only those ✦ can use (private, held to a schema, able not to think),
+     * cut down to the newest of each family, newest first: a new release replaces the old one in the list by itself.
+     */
     fun models(): List<String> {
         val (code, body) = request("GET", if (venice) "/v1/models?type=text" else "/v1/models", null, 5_000)
         if (code != 200) throw IOException("HTTP $code")
         val data = try { (Json.parse(body) as? Map<*, *>)?.get("data") as? List<*> } catch (e: IllegalArgumentException) { throw IOException(e) }
-        return data.orEmpty().mapNotNull { m -> (m as? Map<*, *>)?.takeIf { !venice || usable(it) }?.get("id") as? String }
+        val models = data.orEmpty().filterIsInstance<Map<*, *>>().filter { it["id"] is String }
+        val offered = if (!venice) models else models.filter { usable(it) && !HIDDEN.containsMatchIn(it["id"] as String) }
+            .sortedByDescending { (it["created"] as? Number)?.toLong() ?: 0 }.distinctBy { family(it["id"] as String) }
+        return offered.map { it["id"] as String }
     }
+
+    /** The leading name, with the small, fast "flash" models apart: deepseek-v4-1-flash-1214 → (deepseek, true). */
+    private fun family(id: String) = id.takeWhile { it.isLetter() } to ("flash" in id)
 
     /** Thinking-only models refuse `disable_thinking` with a 400; Venice lists effort "none" for those that can stop. */
     private fun usable(model: Map<*, *>): Boolean {
         val spec = model["model_spec"] as? Map<*, *> ?: return false
         val caps = spec["capabilities"] as? Map<*, *> ?: return false
         val thinksOnly = caps["supportsReasoning"] == true && "none" !in (caps["reasoningEffortOptions"] as? List<*>).orEmpty()
-        return spec["privacy"] == "private" && spec["offline"] != true && caps["supportsResponseSchema"] == true && !thinksOnly
+        return spec["privacy"] == "private" && spec["offline"] != true && spec["deprecation"] == null && caps["supportsResponseSchema"] == true && !thinksOnly
     }
 
     private fun request(method: String, path: String, body: ByteArray?, readTimeout: Int, onConnection: ((HttpURLConnection) -> Unit)? = null) =
@@ -126,6 +135,12 @@ class LlmClient(
         }
 
     companion object {
+        /**
+         * Venice models the list leaves out: Google's and NVIDIA's (the owner doesn't use their products), variants with
+         * their safety training removed, dearer fast lanes of a listed model, and e2ee ones, which need encrypted requests.
+         */
+        private val HIDDEN = Regex("google|gemma|gemini|nvidia|nemotron|uncensored|unrestricted|heretic|obliterat|abliterat|role-play|fast|^e2ee")
+
         /** What a call ended by [LlmCancel.cancel] fails with. */
         const val CANCELLED = "Cancelled"
 

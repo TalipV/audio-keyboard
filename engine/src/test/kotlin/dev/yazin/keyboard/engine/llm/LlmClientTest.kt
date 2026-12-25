@@ -273,6 +273,20 @@ class LlmClientTest {
         assertEquals(listOf("deepseek-v4-1-flash", "llama-3.3-70b"), venice().models())
     }
 
+    @Test fun veniceListsTheNewestOfEachFamily() {
+        fun model(id: String, created: Int, deprecation: String = "null") =
+            """{"id":"$id","created":$created,"model_spec":{"privacy":"private","deprecation":$deprecation,"capabilities":{"supportsResponseSchema":true}}}"""
+        handler = {
+            reply(it, 200, """{"data":[${listOf(
+                model("deepseek-v4-flash", 1), model("deepseek-v4-1-flash-1214", 8), model("deepseek-v4-pro-0813", 5), model("deepseek-v3.2", 0),
+                model("deepseek-v4-1-flash-1217-uncensored", 9), model("qwen3-6-27b", 2), model("qwen-3-8-27b", 6),
+                model("kimi-k3-1-pro", 7), model("kimi-k3-2", 9, """{"removesAt":"2026-12-29T00:00:00.000Z"}"""), model("kimi-k3-fast-api", 9),
+                model("e2ee-kimi-k3-1-pro-p", 9), model("google-gemma-4-31b-it", 9), model("nvidia-nemotron-3-5-lightning-30b-a3b", 9),
+            ).joinToString(",")}]}""")
+        }
+        assertEquals(listOf("deepseek-v4-1-flash-1214", "kimi-k3-1-pro", "qwen-3-8-27b", "deepseek-v4-pro-0813"), venice().models())
+    }
+
     @Test fun theVeniceKeyCheckGivesTheCreditOrWhyNot() {
         handler = { reply(it, 200, """{"data":{"accessPermitted":true,"balances":{"USD":4.98492454,"DIEM":0,"BUNDLED_CREDITS":0}}}""") }
         assertEquals(Account.Ok(4.98492454, 0.0), Venice.account(url, "sk-1"))
