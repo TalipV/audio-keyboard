@@ -9,7 +9,7 @@
         <item>server</item>
     </string-array>
     <!-- Venice's speech models (GET /models?type=asr). One list serves as names and values: the ids are the names.
-         NVIDIA's (and Google's) are left out on purpose: the owner doesn't use their products. -->
+         NVIDIA's, Google's and xAI's (stt-xai-v1) are left out on purpose: the owner doesn't use their products. -->
     <string-array name="venice_voice_models" translatable="false">
         <item>openai/whisper-large-v3</item>
         <item>elevenlabs/scribe-v2</item>

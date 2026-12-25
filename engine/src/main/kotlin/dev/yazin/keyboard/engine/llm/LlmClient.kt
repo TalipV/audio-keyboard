@@ -136,10 +136,11 @@ class LlmClient(
 
     companion object {
         /**
-         * Venice models the list leaves out: Google's and NVIDIA's (the owner doesn't use their products), variants with
-         * their safety training removed, dearer fast lanes of a listed model, and e2ee ones, which need encrypted requests.
+         * Venice models the list leaves out: Google's, NVIDIA's and xAI's (the owner doesn't use their products),
+         * variants with their safety training removed, dearer fast lanes of a listed model, and e2ee ones: they only hide the
+         * text from Venice when the client encrypts it, which this one doesn't.
          */
-        private val HIDDEN = Regex("google|gemma|gemini|nvidia|nemotron|uncensored|unrestricted|heretic|obliterat|abliterat|role-play|fast|^e2ee")
+        private val HIDDEN = Regex("google|gemma|gemini|nvidia|nemotron|grok|xai|uncensored|unrestricted|heretic|obliterat|abliterat|role-play|fast|^e2ee")
 
         /** What a call ended by [LlmCancel.cancel] fails with. */
         const val CANCELLED = "Cancelled"

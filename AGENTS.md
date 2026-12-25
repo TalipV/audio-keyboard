@@ -52,8 +52,8 @@ unless the user asks for one. Never open pull requests or send anything to the u
 
 ## Rules
 
-- **No Google or NVIDIA:** the owner doesn't support these companies. Don't use their products, services, models or data
-  where an alternative exists (e.g. no NVIDIA speech models, no Google word lists), and don't offer them as options.
+- **No Google, NVIDIA or xAI (Grok):** the owner doesn't support these companies. Don't use their products, services, models or data
+  where an alternative exists (e.g. no NVIDIA speech models, no Google word lists, no Grok), and don't offer them as options.
 
 - Never commit an API key, a server address of your own, or real messages. Chat-screen fixtures are scrubbed with
   `tools/scrub_dump.py` (keyed per run, so they can't be reversed); test chats use made-up names.
