@@ -37,6 +37,13 @@ tasks.withType<Test>().configureEach {
     val voice = project.findProperty("voice")?.toString()
     systemProperty("voiceUrl", if (voice == null || voice == "true") "" else voice)
     systemProperty("voiceClips", rootProject.file("app/src/main/assets/voice").absolutePath)
+    // TinyAsrTest: -Ptinyasr tests the library built by tools/build_tinyasr.sh host, with the real models.
+    if (project.hasProperty("tinyasr")) {
+        systemProperty("tinyasr", "true")
+        systemProperty("java.library.path", rootProject.file("native/build/host").absolutePath)
+        testLogging { showStandardStreams = true }
+        maxHeapSize = "2g"
+    }
     // LiveLlmTest: -Pllm=<url> tests that server, -Pllm=venice Venice; skipped without it.
     val llm = project.findProperty("llm")?.toString()
     systemProperty("llmUrl", if (llm == null || llm == "true") "" else llm)

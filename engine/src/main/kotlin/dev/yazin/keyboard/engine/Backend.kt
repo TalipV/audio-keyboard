@@ -112,6 +112,13 @@ internal fun http(
     }
 }
 
+/** Which of OpenRouter's limits refused a request (`error.metadata.limit_source`), or null. */
+internal fun limitSource(body: String): String? = try {
+    (((Json.parse(body) as? Map<*, *>)?.get("error") as? Map<*, *>)?.get("metadata") as? Map<*, *>)?.get("limit_source") as? String
+} catch (_: IllegalArgumentException) {
+    null
+}
+
 /**
  * Why a request failed, for the user. A refused key or an empty account is said plainly; otherwise the code and the
  * server's message: llama-server's {"error":{"message":…}}, Speaches' {"detail":…}, Venice's {"error":…} and its
@@ -128,6 +135,9 @@ internal fun failure(code: Int, body: String, service: String = "Venice"): Strin
     return when {
         code == 401 -> "API key not accepted"
         code == 402 && message == "Authentication required" -> "No API key" // Venice's answer to a request without one
+        // OpenRouter also refuses while there is credit: over the key's own limit, or over the part of a small balance it frees.
+        limitSource(body) == "openrouter_key_limit" -> "The limit set for this OpenRouter key is used up"
+        code == 402 && service == "OpenRouter" -> "OpenRouter: too little credit for this request" + (message?.let { " ($it)" } ?: "")
         code == 402 -> "$service account has no credit"
         else -> "HTTP $code" + (message?.let { ": $it" } ?: "")
     }

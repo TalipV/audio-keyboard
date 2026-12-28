@@ -13,6 +13,11 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 ./gradlew :app:assembleDebug
 ```
 
+TinyASR (dictation on the phone) is a native library: `tools/build_tinyasr.sh android` builds it into the git-ignored
+`app/src/main/jniLibs/` (needs Rust and the NDK; CI does it). Without it the app works, minus those settings rows.
+`tools/build_tinyasr.sh host` and `./gradlew :engine:test -Ptinyasr` test it on Linux with the real models. To update
+it, change the commit in that script and in `TinyAsr.kt`, with the models' sizes and checksums. arm64 phones only.
+
 In a fresh worktree, `.ultimate/worktree-setup.sh` links them from the main checkout instead.
 
 ## Releasing

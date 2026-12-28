@@ -201,6 +201,12 @@ Without a detected language or `avg_logprob`, the Speaches checks can't run. Wit
 
 Venice doesn't have `cohere/transcribe-2`, so that one speech model goes to `https://openrouter.ai/api` with its own key (`Backend.OPENROUTER`). Both keys sit on the same settings page and the chosen speech model decides which is used (`Prefs.voiceBackend`); ✦ stays on Venice. Each request carries `provider: {"zdr":true,"data_collection":"deny"}`, so OpenRouter refuses it rather than use a provider that stores or trains. Replies are plain `json`, handled like Venice's: no scores, no word hints, and the same second try for romanized Arabic. The key row reads `/v1/key`, and the balance from `/v1/credits` when the key may. Not measured yet: speed, and accuracy on the owner's voice.
 
+OpenRouter also answers 402 while there is credit: with a small balance it frees only part of it at a time (`error.metadata.limit_source`: `openrouter_in_flight_budget`, retried by itself), or the key has its own limit (`openrouter_key_limit`).
+
+### TinyASR on the phone (2026-12-28)
+
+Speech model `tinyasr` (`TinyAsr`, `TinyAsrClient`): Telegram's library runs in the keyboard's process, whichever service is chosen; ✦ still uses the service. German, English and Arabic are downloaded one by one from the library's repository at a pinned commit, checked by SHA-256, into `no_backup/tinyasr`. The model is offered once a language is there. It takes exactly one language, the likeliest of the request; a language without its download fails with a message, and is never sent to a service instead. A model stays in memory for a minute after the last use. It takes word hints, unlike Venice. Published FLEURS word error rates: German 7.7, English 7.8, Arabic 5.0 (Whisper large-v3: 3.9, 4.1, 9.3).
+
 ### Comparing models
 
 Settings → AI service → Compare speech models records once (in memory only) and sends the recording to each speech model, with and without naming the language. The first row does what dictation does now: cut at pauses of 0.7 s, one request per piece, in the language the keyboard is set to (or none named, with "Dictate in the keyboard's language" off); its time is the last piece's, the wait after speaking. Scribe is left out unless ticked, as it isn't private.

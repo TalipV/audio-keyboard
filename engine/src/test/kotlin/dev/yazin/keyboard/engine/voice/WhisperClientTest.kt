@@ -364,7 +364,12 @@ class WhisperClientTest {
         assertEquals(Outcome.Failed(Backend.NO_OPENROUTER_KEY), openRouter(" ").transcribe(wav, req))
         assertTrue(requests.isEmpty())
         handler = { reply(it, 402, """{"error":{"message":"Insufficient credits","code":402}}""") }
-        assertEquals(Outcome.Failed("OpenRouter account has no credit"), openRouter().transcribe(wav, req))
+        assertEquals(Outcome.Failed("OpenRouter: too little credit for this request (Insufficient credits)"), openRouter().transcribe(wav, req))
+        // A 402 with credit left: held for the last requests (goes by itself), or the key's own limit.
+        handler = { reply(it, 402, """{"error":{"message":"In flight","code":402,"metadata":{"limit_source":"openrouter_in_flight_budget"}}}""") }
+        assertTrue(openRouter().transcribe(wav, req) is Outcome.Retry)
+        handler = { reply(it, 402, """{"error":{"message":"Key limit","code":402,"metadata":{"limit_source":"openrouter_key_limit"}}}""") }
+        assertEquals(Outcome.Failed("The limit set for this OpenRouter key is used up"), openRouter().transcribe(wav, req))
         handler = { reply(it, 404, """{"error":{"message":"No endpoints found matching your data policy","code":404}}""") }
         assertEquals(Outcome.Failed("HTTP 404: No endpoints found matching your data policy"), openRouter().transcribe(wav, req))
     }

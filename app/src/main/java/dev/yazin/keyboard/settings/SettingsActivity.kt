@@ -18,6 +18,7 @@ import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
@@ -35,11 +36,14 @@ import dev.yazin.keyboard.engine.llm.LlmResult
 import dev.yazin.keyboard.engine.llm.Prompt
 import dev.yazin.keyboard.engine.voice.Outcome
 import dev.yazin.keyboard.engine.voice.PrivateHost
+import dev.yazin.keyboard.engine.voice.TinyAsr
 import dev.yazin.keyboard.engine.voice.TranscribeRequest
+import dev.yazin.keyboard.engine.voice.Wav
 import dev.yazin.keyboard.ime.KeyboardService
 import dev.yazin.keyboard.llm.LlmLogFile
 import dev.yazin.keyboard.style.StyleFile
 import dev.yazin.keyboard.style.PicksFile
+import dev.yazin.keyboard.voice.SpeechPacks
 import java.net.URI
 import java.util.Locale
 
@@ -180,7 +184,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             findPreference<ListPreference>("voice_model")?.let { p ->
                 showModels(p)
                 p.summaryProvider = Preference.SummaryProvider<ListPreference> { lp ->
-                    lp.value?.takeIf { it.isNotBlank() }
+                    lp.value?.takeIf { it.isNotBlank() }?.let { if (it == TinyAsr.MODEL) Prefs(requireContext()).modelLabel(it) else it }
                         ?: serverModels?.firstOrNull()?.let { getString(R.string.pref_voice_model_auto_named, it) }
                         ?: getString(R.string.pref_voice_model_auto)
                 }
@@ -205,14 +209,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 if (on == false) clearClips() // turning it off forgets what was kept (§8.1)
                 true
             }
+            findPreference<ListPreference>("voice_model")?.setOnPreferenceChangeListener { _, _ -> view?.post(::showService); true }
             // The speech model, with a warning when it isn't one of Venice's private models.
             findPreference<ListPreference>("venice_voice_model")?.let { p ->
                 p.summaryProvider = Preference.SummaryProvider<ListPreference> { lp ->
                     val model = lp.value.orEmpty().ifEmpty { Backend.VENICE.voiceModel }
+                    val label = Prefs(requireContext()).modelLabel(model)
                     when (model) {
-                        in VENICE_NOT_PRIVATE -> getString(R.string.pref_voice_model_not_private, model)
-                        Backend.OPENROUTER.voiceModel -> getString(R.string.pref_voice_model_openrouter, model)
-                        else -> model
+                        in VENICE_NOT_PRIVATE -> getString(R.string.pref_voice_model_not_private, label)
+                        Backend.OPENROUTER.voiceModel -> getString(R.string.pref_voice_model_openrouter, label)
+                        TinyAsr.MODEL -> getString(R.string.pref_voice_model_phone, label)
+                        else -> label
                     }
                 }
                 p.setOnPreferenceChangeListener { _, _ -> view?.post(::showService); true } // it may need the other key
@@ -311,14 +318,84 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             for (key in listOf("voice_model", "venice_voice_model")) findPreference<ListPreference>(key)?.let { p ->
                 p.value = p.sharedPreferences?.getString(key, "")
             }
-            if (findPreference<Preference>("service") != null) showService()
+            if (findPreference<Preference>("service") != null) {
+                showService()
+                showPacks()
+                SpeechPacks.listener = ::showPacks
+            }
             // Back from the AI service screen, which may have changed what dictation can send.
             findPreference<Preference>("voice_hotwords")?.let { p ->
-                val venice = Prefs(requireContext()).backend == Backend.VENICE
+                val venice = Prefs(requireContext()).run { backend == Backend.VENICE && !phoneVoice }
                 p.isEnabled = !venice
                 p.summary = getString(if (venice) R.string.pref_voice_hotwords_venice else R.string.pref_voice_hotwords_summary)
             }
         }
+
+        override fun onPause() {
+            if (findPreference<Preference>("service") != null) SpeechPacks.listener = null
+            super.onPause()
+        }
+
+        /** The rows under "On this phone": each language to download, on its way, or to delete; then the lists that offer them. */
+        private fun showPacks() {
+            val category = findPreference<PreferenceCategory>("phone_voice") ?: return
+            category.isVisible = TinyAsr.available
+            if (!TinyAsr.available) return
+            val ctx = requireContext()
+            for (pack in TinyAsr.PACKS) {
+                val key = "phone_voice_" + pack.language
+                val row = category.findPreference<Preference>(key) ?: Preference(ctx).also {
+                    it.key = key
+                    it.isPersistent = false
+                    it.isIconSpaceReserved = false
+                    it.title = SpeechPacks.name(pack)
+                    it.setOnPreferenceClickListener { tapped(pack); true }
+                    category.addPreference(it)
+                }
+                val percent = SpeechPacks.percent(pack)
+                val error = SpeechPacks.error(pack)
+                row.summary = when {
+                    percent != null -> getString(R.string.phone_voice_loading, percent)
+                    SpeechPacks.installed(ctx, pack) -> getString(R.string.phone_voice_installed)
+                    error != null -> getString(R.string.phone_voice_failed, error)
+                    else -> getString(R.string.phone_voice_missing, pack.megabytes)
+                }
+            }
+            findPreference<ListPreference>("voice_model")?.let(::showModels)
+            findPreference<ListPreference>("venice_voice_model")?.let(::showVeniceModels)
+        }
+
+        /** Downloads [pack], stops its download, or deletes it after asking. */
+        private fun tapped(pack: TinyAsr.Pack) {
+            val ctx = requireContext()
+            if (SpeechPacks.percent(pack) != null) return SpeechPacks.cancel(pack)
+            if (!SpeechPacks.installed(ctx, pack)) return SpeechPacks.download(ctx, pack)
+            // Without its last language TinyASR can't dictate: say that recordings go to the service again.
+            val last = Prefs(ctx).phoneVoice && SpeechPacks.installed(ctx).size == 1
+            AlertDialog.Builder(ctx).setTitle(getString(R.string.phone_voice_delete, SpeechPacks.name(pack)))
+                .setMessage(if (last) getString(R.string.phone_voice_delete_last, serviceName()) else getString(R.string.phone_voice_delete_message))
+                .setPositiveButton(R.string.clip_delete) { _, _ ->
+                    SpeechPacks.delete(ctx, pack)
+                    if (last) {
+                        for (key in listOf("voice_model", "venice_voice_model")) findPreference<ListPreference>(key)?.let { if (it.value == TinyAsr.MODEL) it.value = "" }
+                        showPacks()
+                        showService()
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+
+        /** Venice's and OpenRouter's speech models, and TinyASR once a language of it is downloaded. */
+        private fun showVeniceModels(p: ListPreference) {
+            val prefs = Prefs(requireContext())
+            val models = resources.getStringArray(R.array.venice_voice_models).toList() + phoneModel(p)
+            p.entries = models.map { prefs.modelLabel(it) + if (it in VENICE_NOT_PRIVATE) " " + getString(R.string.not_private) else "" }.toTypedArray()
+            p.entryValues = models.toTypedArray()
+        }
+
+        /** TinyASR as a choice for [p]: with a language downloaded, or when it is the saved choice. */
+        private fun phoneModel(p: ListPreference) =
+            if (p.value == TinyAsr.MODEL || SpeechPacks.installed(requireContext()).isNotEmpty()) listOf(TinyAsr.MODEL) else emptyList()
 
         /** "Venice AI and OpenRouter", or "My server · mybox". */
         private fun serviceName(): String {
@@ -347,6 +424,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val key = prefs.apiKey
             val routerKey = prefs.openRouterKey
             val speech = prefs.voiceBackend()
+            val speechModel = prefs.voiceModel
             val client = prefs.llm()
             val voice = findPreference<Preference>("voice_test")
             val llm = findPreference<Preference>("llm_test")
@@ -360,7 +438,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 val models = runCatching { client.models() }.getOrNull()
                 activity?.runOnUiThread {
                     val now = context?.let(::Prefs) ?: return@runOnUiThread
-                    if (now.backend != Backend.VENICE || now.apiKey != key || now.openRouterKey != routerKey || now.voiceBackend() != speech)
+                    if (now.backend != Backend.VENICE || now.apiKey != key || now.openRouterKey != routerKey || now.voiceModel != speechModel)
                         return@runOnUiThread // a newer check is coming
                     llmModels = models
                     findPreference<ListPreference>("venice_llm_model")?.let { showLlmModels(it); it.summaryProvider = it.summaryProvider }
@@ -369,7 +447,8 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     if (key.isNotEmpty()) findPreference<Preference>("venice_key")?.summary = keyStatus(key, venice, "venice.ai")
                     if (routerKey.isNotEmpty()) findPreference<Preference>("openrouter_key")?.summary = keyStatus(routerKey, router, "openrouter.ai")
                     val forVoice = if (speech == Backend.OPENROUTER) router else venice
-                    voice?.summary = (forVoice as? Account.Failed)?.message ?: getString(R.string.voice_status_ok)
+                    voice?.summary = if (now.phoneVoice) getString(R.string.voice_status_phone)
+                        else (forVoice as? Account.Failed)?.message ?: getString(R.string.voice_status_ok)
                     llm?.summary = (venice as? Account.Failed)?.message ?: getString(R.string.llm_status_ok)
                 }
             }.start()
@@ -424,8 +503,8 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
 
         /** Model choices: Automatic, then the server's models, keeping a saved one the server no longer lists. */
         private fun showModels(p: ListPreference) {
-            val models = (serverModels.orEmpty() + listOfNotNull(p.value?.takeIf { it.isNotBlank() })).distinct()
-            p.entries = (listOf(getString(R.string.pref_voice_model_auto)) + models).toTypedArray()
+            val models = (serverModels.orEmpty() + phoneModel(p) + listOfNotNull(p.value?.takeIf { it.isNotBlank() })).distinct()
+            p.entries = (listOf(getString(R.string.pref_voice_model_auto)) + models.map { if (it == TinyAsr.MODEL) Prefs(requireContext()).modelLabel(it) else it }).toTypedArray()
             p.entryValues = (listOf("") + models).toTypedArray()
         }
 
@@ -442,6 +521,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     if (!isAdded || url != Prefs(requireContext()).voiceUrl) return@runOnUiThread // a newer check is coming
                     serverModels = models
                     test.summary = getString(when {
+                        Prefs(requireContext()).phoneVoice -> R.string.voice_status_phone
                         models == null -> R.string.voice_status_offline
                         models.isEmpty() -> R.string.voice_status_no_model
                         else -> R.string.voice_status_ok
@@ -577,8 +657,24 @@ fun imeId(context: Context): String = ComponentName(context, KeyboardService::cl
 fun languagesIntent(context: Context): Intent =
     Intent(Settings.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS).putExtra(Settings.EXTRA_INPUT_METHOD_ID, imeId(context))
 
+/** The same test for TinyASR: each language's bundled clip; a second of silence for German, which has none. */
+private fun phoneReport(prefs: Prefs, clip: (String) -> ByteArray): String {
+    val client = prefs.transcriber()
+    return (listOf(prefs.modelLabel(TinyAsr.MODEL)) + TinyAsr.PACKS.map { pack ->
+        val wav = if (pack.language == "de") Wav.encode(ShortArray(Wav.RATE)) else clip("test-${pack.language}.wav")
+        client.preload(TinyAsr.MODEL, pack.language)
+        val t0 = System.nanoTime()
+        SpeechPacks.name(pack) + ": " + when (val out = client.transcribe(wav, TranscribeRequest(TinyAsr.MODEL, pack.language, "", null))) {
+            is Outcome.Text -> (if (out.text.isEmpty()) "OK" else "“\u2068${out.text}\u2069”") + " · ${(System.nanoTime() - t0) / 1_000_000} ms"
+            is Outcome.Retry -> out.reason
+            is Outcome.Failed -> out.message
+        }
+    }).joinToString("\n")
+}
+
 /** Settings → Test connection (spec §7.4): /health (Venice, OpenRouter: the key), /v1/models, then both bundled clips, with round-trip times. */
 private fun connectionReport(prefs: Prefs, clip: (String) -> ByteArray): String {
+    if (prefs.phoneVoice) return phoneReport(prefs, clip)
     val url = prefs.voiceUrl
     val settingsModel = prefs.voiceModel
     val client = prefs.whisper()

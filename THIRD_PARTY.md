@@ -1,5 +1,12 @@
 # Third-party material
 
+- **TinyASR** (library and speech models), GPL-3.0-or-later: recognizes speech on the phone. The library is built from
+  source by `tools/build_tinyasr.sh` and linked into the APK, so an APK that contains it is, as a whole, under the
+  GPL v3; this repository's own source files stay MIT. The models are downloaded by the app when the user asks.
+  https://github.com/dkaraush/tinyasr
+- **Silero VAD**, MIT License: tells speech from silence for TinyASR; downloaded with its models.
+  https://github.com/snakers4/silero-vad
+
 - **Material Symbols** (Rounded), Google, Apache License 2.0: icons in `app/src/main/res/drawable/ic_*.xml`.
   https://github.com/google/material-design-icons
 - **Dictionaries**: Leipzig Corpora Collection word lists (CC BY 4.0), prepared by HeliBoard's aosp-dictionaries

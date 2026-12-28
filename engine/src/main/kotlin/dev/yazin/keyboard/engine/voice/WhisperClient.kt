@@ -3,6 +3,7 @@ package dev.yazin.keyboard.engine.voice
 import dev.yazin.keyboard.engine.Backend
 import dev.yazin.keyboard.engine.failure
 import dev.yazin.keyboard.engine.http
+import dev.yazin.keyboard.engine.limitSource
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.MalformedURLException
@@ -33,14 +34,14 @@ class WhisperClient(
     private val latinWord: (String) -> Boolean = { false },
     private val connectTimeoutMs: Int = if (backend != Backend.SERVER) 10_000 else 3_000,
     private val hedgeMs: Long = 5_000,
-) {
+) : Transcriber {
     private val base = baseUrl.trim().trimEnd('/')
     /** Venice or OpenRouter: a key is needed, and replies are plain `json` with no language and no scores. */
     private val cloud = backend != Backend.SERVER
     private val service = if (backend == Backend.OPENROUTER) "OpenRouter" else "Venice"
     private val modelsPath = if (cloud) "/v1/models?type=asr" else "/v1/models"
 
-    fun transcribe(wav: ByteArray, given: TranscribeRequest): Outcome = attempt {
+    override fun transcribe(wav: ByteArray, given: TranscribeRequest): Outcome = attempt {
         if (cloud && token.isBlank()) return@attempt Outcome.Failed(if (backend == Backend.OPENROUTER) Backend.NO_OPENROUTER_KEY else Backend.NO_KEY)
         // One language is named. Several: Whisper detects, and a wrong guess is sent again naming the likeliest.
         val languages = given.language.split(',')
@@ -69,6 +70,8 @@ class WhisperClient(
         when {
             code in 200..299 -> text?.let { Outcome.Text(it) } ?: Outcome.Failed("Unexpected reply from the server")
             code == 408 || code == 429 || code >= 500 -> Outcome.Retry("HTTP $code")
+            // With a small balance OpenRouter frees only part of it at a time; the part comes back within seconds.
+            code == 402 && limitSource(body) == "openrouter_in_flight_budget" -> Outcome.Retry("OpenRouter still holds credit for your last requests")
             else -> Outcome.Failed(failure(code, body, service))
         }
     }
@@ -160,7 +163,7 @@ class WhisperClient(
      * The model to use, as [Outcome.Text] (the id): [configured], or the server's first speech model (spec §7.2).
      * Otherwise why not: an outage is [Outcome.Retry]; a settings mistake (bad URL, wrong path, no model) is [Outcome.Failed].
      */
-    fun model(configured: String): Outcome {
+    override fun model(configured: String): Outcome {
         val named = configured.trim().ifBlank { backend.voiceModel }
         if (named.isNotEmpty()) return Outcome.Text(named)
         return attempt {
@@ -199,7 +202,7 @@ class WhisperClient(
     }
 
     /** Spec §7.2 cold model: loads [model] unless it is already loaded (201 loaded, 409 already). Best effort; Venice's and OpenRouter's are always warm. */
-    fun preload(model: String) {
+    override fun preload(model: String, language: String) {
         if (cloud) return
         try {
             val (code, body) = request("GET", "/api/ps", null, null, 3_000)

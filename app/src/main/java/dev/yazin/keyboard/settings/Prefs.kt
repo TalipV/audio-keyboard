@@ -7,7 +7,11 @@ import dev.yazin.keyboard.engine.Backend
 import dev.yazin.keyboard.engine.clip.ClipStore
 import dev.yazin.keyboard.engine.llm.LlmCall
 import dev.yazin.keyboard.engine.llm.LlmClient
+import dev.yazin.keyboard.engine.voice.TinyAsr
+import dev.yazin.keyboard.engine.voice.TinyAsrClient
+import dev.yazin.keyboard.engine.voice.Transcriber
 import dev.yazin.keyboard.engine.voice.WhisperClient
+import dev.yazin.keyboard.voice.SpeechPacks
 
 /** Typed reads of the settings screen's values. Defaults must match res/xml/prefs.xml. */
 class Prefs(private val context: Context) {
@@ -76,8 +80,10 @@ class Prefs(private val context: Context) {
      */
     val voiceModel: String get() =
         if (venice) sp.getString("venice_voice_model", "")!!.trim()
-            .takeIf { it in context.resources.getStringArray(R.array.venice_voice_models) } ?: Backend.VENICE.voiceModel
+            .takeIf { it == TinyAsr.MODEL || it in context.resources.getStringArray(R.array.venice_voice_models) } ?: Backend.VENICE.voiceModel
         else sp.getString("voice_model", "")!!.trim()
+    /** Dictation is recognized on this phone, whatever the service; ✦ still uses the service. */
+    val phoneVoice: Boolean get() = voiceModel == TinyAsr.MODEL
     val voiceSilenceMs: Int get() = sp.getString("voice_silence", "2000")!!.toInt()
     /** Dictation names the keyboard's current language; off, the model guesses among the enabled ones. */
     val voiceKeyboardLanguage: Boolean get() = sp.getBoolean("voice_keyboard_language", true)
@@ -90,6 +96,18 @@ class Prefs(private val context: Context) {
     fun whisper(model: String = voiceModel, latinWord: (String) -> Boolean = { false }): WhisperClient {
         val to = voiceBackend(model)
         return WhisperClient(to.voiceUrl.ifEmpty { voiceUrl }, if (to == Backend.OPENROUTER) openRouterKey else apiKey, to, latinWord)
+    }
+
+    /** What recognizes speech with [model]: this phone, or a service. */
+    fun transcriber(model: String = voiceModel, latinWord: (String) -> Boolean = { false }): Transcriber =
+        if (model == TinyAsr.MODEL) TinyAsrClient(SpeechPacks.dir(context)) else whisper(model, latinWord)
+
+    /** [model] with where it runs, for lists: "fal-ai/wizper · Venice". */
+    fun modelLabel(model: String): String = when {
+        model == TinyAsr.MODEL -> "TinyASR · " + context.getString(R.string.source_phone)
+        voiceBackend(model) == Backend.OPENROUTER -> "$model · OpenRouter"
+        venice -> "$model · Venice"
+        else -> "$model · " + context.getString(R.string.service_server)
     }
 
     fun llm(log: ((LlmCall) -> Unit)? = null) = LlmClient(llmUrl, apiKey, backend, log = log)

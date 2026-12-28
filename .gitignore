@@ -1,5 +1,7 @@
 .gradle/
 build/
+# Built by tools/build_tinyasr.sh.
+app/src/main/jniLibs/
 local.properties
 .idea/
 *.iml

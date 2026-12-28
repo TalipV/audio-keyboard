@@ -83,6 +83,8 @@ And it's private by design: nothing goes to Google, there's no analytics, and th
 My Board was built for one person who cared a lot about what leaves his phone. That shows.
 
 - **No Google, no analytics, no ads.** The only network calls are to the AI service you configure.
+- **Dictation can stay on the phone.** Download a language of [TinyASR](https://github.com/dkaraush/tinyasr) (about 35 MB) and
+  nothing you say is sent anywhere.
 - **You pick the AI.** [Venice AI](https://venice.ai) (private models that don't keep what you send), optionally
   [OpenRouter](https://openrouter.ai) for the speech model Cohere Transcribe 2 (zero data retention enforced), or your own
   OpenAI-compatible servers (for example [Speaches](https://github.com/speaches-ai/speaches) and
@@ -158,6 +160,7 @@ installing the other.
 app/      Android: the input method service, keyboard view, panels, settings, accessibility screen reader
 engine/   Pure Kotlin, JVM-tested: dictionaries, suggestions, autocorrect, glide decoding, voice pipeline,
           prompts, chat memory, writing-style store
+native/   The JNI bridge to TinyASR; tools/build_tinyasr.sh builds it (optional, needs Rust and the NDK)
 tools/    Data fetchers, a dev loop for the emulator (tools/dev.sh), a voice proxy for fault injection
 ```
 
@@ -181,7 +184,8 @@ Issues and pull requests are welcome. A few ground rules:
 
 ## 📄 License
 
-[MIT](LICENSE). Word lists (Leipzig Corpora, CC BY 4.0), Unicode emoji data and Material Symbols are under their own
+[MIT](LICENSE) for this source code. An APK built with TinyASR (speech recognition on the phone, GPL-3.0-or-later) is as a
+whole under the GPL v3. Word lists (Leipzig Corpora, CC BY 4.0), Unicode emoji data and Material Symbols are under their own
 licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
 
 My Board is an independent project and isn't affiliated with Google. Gboard is a trademark of Google LLC.

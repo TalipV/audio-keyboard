@@ -25,6 +25,7 @@ import androidx.preference.PreferenceManager
 import dev.yazin.keyboard.R
 import dev.yazin.keyboard.engine.Backend
 import dev.yazin.keyboard.engine.voice.Outcome
+import dev.yazin.keyboard.engine.voice.TinyAsr
 import dev.yazin.keyboard.engine.voice.TranscribeRequest
 import dev.yazin.keyboard.engine.voice.Wav
 import dev.yazin.keyboard.engine.voice.dictationPieces
@@ -34,6 +35,7 @@ import dev.yazin.keyboard.voice.AudioSource
 import dev.yazin.keyboard.voice.DebugAudio
 import dev.yazin.keyboard.voice.MicSource
 import dev.yazin.keyboard.voice.PermissionActivity
+import dev.yazin.keyboard.voice.SpeechPacks
 import java.util.Locale
 
 /**
@@ -176,16 +178,18 @@ class CompareActivity : AppCompatActivity() {
         val venice = prefs.backend == Backend.VENICE
         Thread({
             val pieces = dictationPieces(pcm).map { Wav.encode(it) }
-            val models = if (venice) resources.getStringArray(R.array.venice_voice_models).filter { scribe || it != SCRIBE }
+            val service = if (venice) resources.getStringArray(R.array.venice_voice_models).filter { scribe || it != SCRIBE }
                 else runCatching { prefs.whisper().speechModels() }.getOrDefault(emptyList())
+            val phone = SpeechPacks.installed(this).map { it.language }
+            val models = if (spoken.code in phone) service + TinyAsr.MODEL else service
             val whole = listOf(Wav.encode(pcm))
-            val now = prefs.voiceModel.ifBlank { models.firstOrNull().orEmpty() }
+            val now = prefs.voiceModel.ifBlank { service.firstOrNull().orEmpty() }
             val list = if (pieces.isEmpty() || models.isEmpty()) emptyList() else buildList {
                 if (prefs.voiceKeyboardLanguage || languages.size == 1)
                     add(Row(now, getString(R.string.compare_as_now_named, pieces.size, name(languages.first())), pieces, languages.first().code))
                 else add(Row(now, getString(R.string.compare_as_now, pieces.size), pieces, all))
                 for (m in models) {
-                    if (languages.size > 1) add(Row(m, getString(R.string.compare_auto), whole, all))
+                    if (languages.size > 1 && m != TinyAsr.MODEL) add(Row(m, getString(R.string.compare_auto), whole, all))
                     add(Row(m, getString(R.string.compare_named, name(spoken)), whole, spoken.code))
                 }
             }
@@ -207,8 +211,8 @@ class CompareActivity : AppCompatActivity() {
         Thread({
             for (row in todo) {
                 if (run != mine) return@Thread
-                val client = prefs.whisper(row.model) { word -> Lang.values().any { !it.rtl && engine.isWord(it, word) } }
-                client.preload(row.model)
+                val client = prefs.transcriber(row.model) { word -> Lang.values().any { !it.rtl && engine.isWord(it, word) } }
+                client.preload(row.model, row.language)
                 var ms = 0L
                 var failed: String? = null
                 val said = ArrayList<String>()
@@ -238,7 +242,7 @@ class CompareActivity : AppCompatActivity() {
         }, "compare").start()
     }
 
-    private fun head(row: Row) = listOfNotNull(row.ms?.let { "%.1f s".format(Locale.getDefault(), it / 1000.0) }, row.model, row.how).joinToString(" · ")
+    private fun head(row: Row) = listOfNotNull(row.ms?.let { "%.1f s".format(Locale.getDefault(), it / 1000.0) }, prefs.modelLabel(row.model), row.how).joinToString(" · ")
 
     private fun refresh() {
         val list = findViewById<ListView>(R.id.results)
@@ -250,11 +254,11 @@ class CompareActivity : AppCompatActivity() {
     }
 
     private fun show(row: Row) {
-        AlertDialog.Builder(this).setTitle(row.model).setMessage("${head(row)}\n\n${row.text ?: getString(R.string.compare_waiting)}")
+        AlertDialog.Builder(this).setTitle(prefs.modelLabel(row.model)).setMessage("${head(row)}\n\n${row.text ?: getString(R.string.compare_waiting)}")
             .setPositiveButton(R.string.compare_use) { _, _ ->
                 val key = if (prefs.backend == Backend.VENICE) "venice_voice_model" else "voice_model"
                 PreferenceManager.getDefaultSharedPreferences(this).edit().putString(key, row.model).apply()
-                toast(getString(R.string.compare_used, row.model))
+                toast(getString(R.string.compare_used, prefs.modelLabel(row.model)))
             }
             .setNegativeButton(android.R.string.cancel, null).show()
     }

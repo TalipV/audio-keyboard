@@ -143,7 +143,7 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="pref_about">About</string>
     <string name="pref_about_summary">Version %1$s · privacy and licenses</string>
     <string name="licenses_title">My Board %1$s</string>
-    <string name="licenses">My Board is open source under the MIT License: github.com/yazinsai/audio-keyboard\n\nPrivacy: My Board sends nothing to Google or to ad or analytics services. Words, clips, chats and your dictionary stay on this phone. Voice audio, ✦ requests and chat summaries go only to the AI service you choose: Venice AI\'s private models, OpenRouter for its one speech model, or your own server. Audio is deleted from this phone once transcribed.\n\nWord lists: Leipzig Corpora Collection, CC BY 4.0, via HeliBoard\'s aosp-dictionaries.\n\nEmoji data: Unicode emoji-test.txt and CLDR emoji annotations (English, Arabic), © Unicode, Inc., Unicode License v3.\n\nIcons: Material Symbols and Material Icons by Google, Apache License 2.0.\n\nAndroidX libraries and the Kotlin standard library: Apache License 2.0.</string>
+    <string name="licenses">My Board is open source under the MIT License: github.com/yazinsai/audio-keyboard\n\nPrivacy: My Board sends nothing to Google or to ad or analytics services. Words, clips, chats and your dictionary stay on this phone. Voice audio, ✦ requests and chat summaries go only to the AI service you choose: Venice AI\'s private models, OpenRouter for its one speech model, or your own server. With TinyASR, voice audio never leaves this phone. Audio is deleted from this phone once transcribed.\n\nWord lists: Leipzig Corpora Collection, CC BY 4.0, via HeliBoard\'s aosp-dictionaries.\n\nSpeech recognition on this phone: TinyASR by Telegram, github.com/dkaraush/tinyasr, GNU GPL v3 or later; Silero VAD, MIT License. This app\'s package as a whole is therefore under the GPL v3; its source is at github.com/TalipV/audio-keyboard.\n\nEmoji data: Unicode emoji-test.txt and CLDR emoji annotations (English, Arabic), © Unicode, Inc., Unicode License v3.\n\nIcons: Material Symbols and Material Icons by Google, Apache License 2.0.\n\nAndroidX libraries and the Kotlin standard library: Apache License 2.0.</string>
     <string name="setup_mic">3. Allow microphone</string>
     <string name="setup_mic_done">3. Microphone allowed ✓</string>
     <string name="voice_permission_settings">Allow the microphone in Settings → Permissions to dictate</string>
@@ -351,4 +351,17 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="compare_copied">Results copied</string>
     <string name="pref_voice_keyboard_language">Dictate in the keyboard\'s language</string>
     <string name="pref_voice_keyboard_language_summary">Tells the speech model which language you speak: the one the keyboard is set to. Off: it guesses, and Wizper may translate into English.</string>
+    <string name="pref_cat_phone_voice">On this phone (TinyASR)</string>
+    <string name="source_phone">on this phone</string>
+    <string name="not_private">⚠ not private</string>
+    <string name="phone_voice_missing">Not downloaded. Tap to download (%1$d MB). Then this language can be dictated without internet or an AI service.</string>
+    <string name="phone_voice_loading">Downloading… %1$d %%. Tap to stop.</string>
+    <string name="phone_voice_installed">Downloaded. Choose TinyASR under Speech model. Tap to delete.</string>
+    <string name="phone_voice_failed">Download failed (%1$s). Tap to try again.</string>
+    <string name="phone_voice_ready">%1$s is downloaded. You can now choose TinyASR as the speech model.</string>
+    <string name="phone_voice_delete">Delete %1$s?</string>
+    <string name="phone_voice_delete_message">Frees the space on this phone. You can download it again at any time.</string>
+    <string name="phone_voice_delete_last">This is TinyASR\'s last language, and TinyASR is your speech model. Dictation will then send your recordings to %1$s again.</string>
+    <string name="pref_voice_model_phone">%1$s\nNothing you dictate leaves this phone. Needs each language you speak downloaded above.</string>
+    <string name="voice_status_phone">Runs on this phone. Tap to test.</string>
 </resources>

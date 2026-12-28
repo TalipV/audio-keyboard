@@ -168,13 +168,14 @@
             <Preference app:iconSpaceReserved="false" app:key="voice_test" app:title="@string/pref_screen_voice" />
             <Preference app:iconSpaceReserved="false" app:key="llm_test" app:title="@string/pref_screen_ai" />
         </PreferenceCategory>
+        <!-- One row per language, added in code (SpeechPacks). -->
+        <PreferenceCategory app:iconSpaceReserved="false" app:key="phone_voice" app:title="@string/pref_cat_phone_voice" />
         <PreferenceCategory app:iconSpaceReserved="false" app:title="@string/pref_cat_models">
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="voice_model" app:title="@string/pref_voice_model" />
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="llm_model" app:title="@string/pref_llm_model" />
-            <ListPreference app:defaultValue="" app:entries="@array/venice_voice_model_names"
-                app:entryValues="@array/venice_voice_models" app:iconSpaceReserved="false"
+            <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="venice_voice_model" app:title="@string/pref_voice_model" />
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="venice_llm_model" app:title="@string/pref_llm_model" />

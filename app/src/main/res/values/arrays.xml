@@ -16,13 +16,6 @@
         <item>fal-ai/wizper</item>
         <item>cohere/transcribe-2</item>
     </string-array>
-    <!-- What the list shows for venice_voice_models: Scribe is anonymized by Venice, not private. -->
-    <string-array name="venice_voice_model_names">
-        <item>openai/whisper-large-v3</item>
-        <item>elevenlabs/scribe-v2 ⚠ not private</item>
-        <item>fal-ai/wizper</item>
-        <item>cohere/transcribe-2 (via OpenRouter)</item>
-    </string-array>
     <string-array name="clip_lifetime_entries">
         <item>1 hour</item>
         <item>3 hours</item>

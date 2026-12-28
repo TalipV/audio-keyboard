@@ -31,7 +31,7 @@ import dev.yazin.keyboard.engine.voice.VoiceSession
 import dev.yazin.keyboard.engine.voice.VoiceStatus
 import dev.yazin.keyboard.engine.voice.VoiceUi
 import dev.yazin.keyboard.engine.voice.Wav
-import dev.yazin.keyboard.engine.voice.WhisperClient
+import dev.yazin.keyboard.engine.voice.Transcriber
 import dev.yazin.keyboard.keyboard.VoiceInput
 import dev.yazin.keyboard.llm.LlmLogFile
 import dev.yazin.keyboard.settings.Prefs
@@ -209,7 +209,7 @@ class VoiceController(private val context: Context, private val host: Host) : Vo
         dictation = d
         promptId = if (prompt) d.id.also { promptIds += it } else null
         audio.requestAudioFocus(focusRequest)
-        preload()
+        preload(d.language)
         return true
     }
 
@@ -392,7 +392,7 @@ class VoiceController(private val context: Context, private val host: Host) : Vo
     }
 
     private fun transcribe(wav: ByteArray, chunk: ChunkInfo): Outcome { // queue thread
-        val client = prefs.whisper(latinWord = host::latinWord)
+        val client = prefs.transcriber(latinWord = host::latinWord)
         val model = when (val m = model(client)) {
             is Outcome.Text -> m.text
             else -> return m // an outage waits; a settings mistake shows Retry / Discard
@@ -404,7 +404,7 @@ class VoiceController(private val context: Context, private val host: Host) : Vo
     }
 
     /** The model ([Outcome.Text]) from settings or the server (spec §7.2), the automatic one remembered per URL. */
-    private fun model(client: WhisperClient): Outcome {
+    private fun model(client: Transcriber): Outcome {
         val configured = prefs.voiceModel
         val url = prefs.voiceUrl
         if (configured.isBlank()) autoModel?.takeIf { it.first == url }?.let { return Outcome.Text(it.second) }
@@ -412,10 +412,10 @@ class VoiceController(private val context: Context, private val host: Host) : Vo
     }
 
     /** Spec §7.2 cold model: load it while the user is still talking. */
-    private fun preload() {
+    private fun preload(language: String) {
         Thread({
-            val c = prefs.whisper()
-            (model(c) as? Outcome.Text)?.let { c.preload(it.text) }
+            val c = prefs.transcriber()
+            (model(c) as? Outcome.Text)?.let { c.preload(it.text, language) }
         }, "voice-preload").start()
     }
 
