@@ -17,10 +17,10 @@
     <string name="compare_record">Aufnehmen</string>
     <string name="compare_stop">Stopp (%1$d s)</string>
     <string name="compare_again">Nochmal messen</string>
-    <string name="compare_as_now">wie die Tastatur jetzt (%1$d Teile, Sprache nicht genannt)</string>
+    <string name="compare_as_now">wie die Tastatur jetzt (Teile: %1$d, Sprache nicht genannt)</string>
     <string name="compare_auto">ganze Aufnahme, Sprache nicht genannt</string>
     <string name="compare_named">ganze Aufnahme, Sprache: %1$s</string>
-    <string name="compare_as_now_one">wie die Tastatur jetzt (%1$d Teile)</string>
+    <string name="compare_as_now_named">wie die Tastatur jetzt (Teile: %1$d, Sprache: %2$s)</string>
     <string name="compare_waiting">Wartet…</string>
     <string name="compare_nothing">(kein Text)</string>
     <string name="compare_no_speech">Keine Sprache gehört. Versuch es nochmal.</string>
@@ -30,4 +30,6 @@
     <string name="compare_used">Diktiert wird jetzt mit %1$s</string>
     <string name="compare_copy">Ergebnisse kopieren</string>
     <string name="compare_copied">Ergebnisse kopiert</string>
+    <string name="pref_voice_keyboard_language">In der Tastatursprache diktieren</string>
+    <string name="pref_voice_keyboard_language_summary">Sagt dem Sprachmodell, welche Sprache du sprichst: die, auf die die Tastatur gerade gestellt ist. Aus: Es rät, und Wizper übersetzt womöglich ins Englische.</string>
 </resources>

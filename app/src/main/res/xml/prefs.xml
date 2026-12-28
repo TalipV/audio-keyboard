@@ -88,6 +88,9 @@
                 app:entryValues="@array/silence_values" app:iconSpaceReserved="false" app:key="voice_silence"
                 app:title="@string/pref_voice_silence" app:useSimpleSummaryProvider="true" />
             <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false"
+                app:key="voice_keyboard_language" app:summary="@string/pref_voice_keyboard_language_summary"
+                app:title="@string/pref_voice_keyboard_language" />
+            <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false"
                 app:key="voice_hotwords" app:summary="@string/pref_voice_hotwords_summary"
                 app:title="@string/pref_voice_hotwords" />
         </PreferenceCategory>

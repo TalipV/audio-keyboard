@@ -181,7 +181,9 @@ class CompareActivity : AppCompatActivity() {
             val whole = listOf(Wav.encode(pcm))
             val now = prefs.voiceModel.ifBlank { models.firstOrNull().orEmpty() }
             val list = if (pieces.isEmpty() || models.isEmpty()) emptyList() else buildList {
-                add(Row(now, getString(if (languages.size > 1) R.string.compare_as_now else R.string.compare_as_now_one, pieces.size), pieces, all))
+                if (prefs.voiceKeyboardLanguage || languages.size == 1)
+                    add(Row(now, getString(R.string.compare_as_now_named, pieces.size, name(languages.first())), pieces, languages.first().code))
+                else add(Row(now, getString(R.string.compare_as_now, pieces.size), pieces, all))
                 for (m in models) {
                     if (languages.size > 1) add(Row(m, getString(R.string.compare_auto), whole, all))
                     add(Row(m, getString(R.string.compare_named, name(spoken)), whole, spoken.code))

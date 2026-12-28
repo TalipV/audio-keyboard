@@ -419,12 +419,14 @@ class KeyboardService : InputMethodService(), Editor.Host {
     private val voiceHost = object : VoiceController.Host {
         override fun target(): String? = voiceTarget
         override fun language(): String {
+            if (prefs.voiceKeyboardLanguage) return lang.code
             val enabled = enabledSubtypes().map(::langOf)
             return (listOf(lang) + enabled).distinct().joinToString(",") { it.code }
         }
-        // Incognito and password fields: their text isn't sent as context or kept on disk with the audio.
+        // Incognito and password fields: their text isn't sent as context or kept on disk with the audio. With several
+        // languages it may be in another one than the speech, and would pull the speech into it (docs/voice.md).
         override fun textBeforeCursor(): String =
-            if (!learning) "" else currentInputConnection?.getTextBeforeCursor(200, 0)?.toString().orEmpty()
+            if (!learning || enabledSubtypes().size > 1) "" else currentInputConnection?.getTextBeforeCursor(200, 0)?.toString().orEmpty()
         override fun hotwords(language: String): String? {
             if (!prefs.voiceHotwords) return null
             val langs = language.split(',').map { Lang.of(it) }

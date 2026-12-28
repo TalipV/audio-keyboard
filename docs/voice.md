@@ -199,7 +199,9 @@ Without a detected language or `avg_logprob`, the Speaches checks can't run. Wit
 
 ### Comparing models
 
-Settings → AI service → Compare speech models records once (in memory only) and sends the recording to each speech model, with and without naming the language. The first row does what dictation does now: cut at pauses of 0.7 s, one request per piece, and with several keyboard languages no language named; its time is the last piece's, the wait after speaking. Scribe is left out unless ticked, as it isn't private.
+Settings → AI service → Compare speech models records once (in memory only) and sends the recording to each speech model, with and without naming the language. The first row does what dictation does now: cut at pauses of 0.7 s, one request per piece, in the language the keyboard is set to (or none named, with "Dictate in the keyboard's language" off); its time is the last piece's, the wait after speaking. Scribe is left out unless ticked, as it isn't private.
+
+Measured by the owner on 2026-12-28, one German clip, one round: with German named, Wizper (2.2 s) and Whisper (3.2 s) both got every word but one right; without a language Wizper translated the clip into English. Whisper added "Vielen Dank." to all its texts. So dictation now names the keyboard's language.
 
 ### Known limits
 

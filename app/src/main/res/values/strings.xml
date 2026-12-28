@@ -330,10 +330,10 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="compare_record">Record</string>
     <string name="compare_stop">Stop (%1$d s)</string>
     <string name="compare_again">Measure again</string>
-    <string name="compare_as_now">as the keyboard does it now (%1$d parts, language not told)</string>
+    <string name="compare_as_now">as the keyboard does it now (parts: %1$d, language not told)</string>
     <string name="compare_auto">whole recording, language not told</string>
     <string name="compare_named">whole recording, language: %1$s</string>
-    <string name="compare_as_now_one">as the keyboard does it now (%1$d parts)</string>
+    <string name="compare_as_now_named">as the keyboard does it now (parts: %1$d, language: %2$s)</string>
     <string name="compare_waiting">Waiting…</string>
     <string name="compare_nothing">(no text)</string>
     <string name="compare_no_speech">No speech heard. Try again.</string>
@@ -343,4 +343,6 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="compare_used">Dictation now uses %1$s</string>
     <string name="compare_copy">Copy results</string>
     <string name="compare_copied">Results copied</string>
+    <string name="pref_voice_keyboard_language">Dictate in the keyboard\'s language</string>
+    <string name="pref_voice_keyboard_language_summary">Tells the speech model which language you speak: the one the keyboard is set to. Off: it guesses, and Wizper may translate into English.</string>
 </resources>

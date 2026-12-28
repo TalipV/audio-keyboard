@@ -74,6 +74,8 @@ class Prefs(private val context: Context) {
             .takeIf { it in context.resources.getStringArray(R.array.venice_voice_models) } ?: Backend.VENICE.voiceModel
         else sp.getString("voice_model", "")!!.trim()
     val voiceSilenceMs: Int get() = sp.getString("voice_silence", "2000")!!.toInt()
+    /** Dictation names the keyboard's current language; off, the model guesses among the enabled ones. */
+    val voiceKeyboardLanguage: Boolean get() = sp.getBoolean("voice_keyboard_language", true)
     val voiceHotwords: Boolean get() = sp.getBoolean("voice_hotwords", true)
     val llmUrl: String get() = if (venice) Backend.VENICE.llmUrl else sp.getString("llm_url", "")!!.trim()
     /** Empty means the server's own model (llama-server serves the one it loaded), or Venice's recommended one. */
