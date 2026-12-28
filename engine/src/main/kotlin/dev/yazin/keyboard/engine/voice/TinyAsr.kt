@@ -173,7 +173,7 @@ class TinyAsrClient(private val dir: File) : Transcriber {
         private var loaded: Pair<File, Long>? = null
         private var release: ScheduledFuture<*>? = null
 
-        fun missing(language: String) = "TinyASR isn't downloaded for “$language”: Settings → AI service → On this phone"
+        fun missing(language: String) = "TinyASR isn't downloaded for “$language”: Settings → AI service → TinyASR language packages"
 
         private fun <T> work(block: () -> T): T = try {
             worker.submit(Callable {

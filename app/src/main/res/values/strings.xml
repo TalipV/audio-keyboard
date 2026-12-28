@@ -351,17 +351,22 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="compare_copied">Results copied</string>
     <string name="pref_voice_keyboard_language">Dictate in the keyboard\'s language</string>
     <string name="pref_voice_keyboard_language_summary">Tells the speech model which language you speak: the one the keyboard is set to. Off: it guesses, and Wizper may translate into English.</string>
-    <string name="pref_cat_phone_voice">On this phone (TinyASR)</string>
+    <string name="section_venice" translatable="false">Venice AI</string>
+    <string name="section_openrouter" translatable="false">OpenRouter</string>
+    <string name="pref_screen_phone_voice">TinyASR language packages</string>
+    <string name="phone_voice_none">Dictate on this phone, without internet or an AI service. No language downloaded yet.</string>
+    <string name="phone_voice_some">On this phone: %1$s</string>
+    <string name="phone_voice_test">Test TinyASR</string>
     <string name="source_phone">on this phone</string>
     <string name="not_private">⚠ not private</string>
     <string name="phone_voice_missing">Not downloaded. Tap to download (%1$d MB). Then this language can be dictated without internet or an AI service.</string>
     <string name="phone_voice_loading">Downloading… %1$d %%. Tap to stop.</string>
-    <string name="phone_voice_installed">Downloaded. Choose TinyASR under Speech model. Tap to delete.</string>
+    <string name="phone_voice_installed">Downloaded. Tap to delete.</string>
     <string name="phone_voice_failed">Download failed (%1$s). Tap to try again.</string>
     <string name="phone_voice_ready">%1$s is downloaded. You can now choose TinyASR as the speech model.</string>
     <string name="phone_voice_delete">Delete %1$s?</string>
     <string name="phone_voice_delete_message">Frees the space on this phone. You can download it again at any time.</string>
     <string name="phone_voice_delete_last">This is TinyASR\'s last language, and TinyASR is your speech model. Dictation will then send your recordings to %1$s again.</string>
-    <string name="pref_voice_model_phone">%1$s\nNothing you dictate leaves this phone. Needs each language you speak downloaded above.</string>
+    <string name="pref_voice_model_phone">%1$s\nNothing you dictate leaves this phone. Each language you speak has to be downloaded, see TinyASR language packages.</string>
     <string name="voice_status_phone">Runs on this phone. Tap to test.</string>
 </resources>

@@ -13,7 +13,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * TinyASR's downloaded languages (Settings → AI service → On this phone). A download goes on when the page is left; if
+ * TinyASR's downloaded languages (Settings → AI service → TinyASR language packages). A download goes on when the page is left; if
  * Android ends the app meanwhile, it starts over at the next tap. Main thread.
  */
 object SpeechPacks {

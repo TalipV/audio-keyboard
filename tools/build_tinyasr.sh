@@ -3,7 +3,7 @@
 # commit and native/tinyasr_jni.c. Needs Rust 1.85 or newer.
 #   tools/build_tinyasr.sh android   app/src/main/jniLibs/arm64-v8a, packaged into the APK (needs ANDROID_NDK_HOME)
 #   tools/build_tinyasr.sh host      native/build/host, for ./gradlew :engine:test -Ptinyasr on Linux (needs JAVA_HOME)
-# Without the library the app builds and runs, only without the rows under Settings → AI service → On this phone.
+# Without the library the app builds and runs, only without Settings → AI service → TinyASR language packages.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 COMMIT=39021c5372df3d311c9968583c60331e03ab097b # the same as TinyAsr.COMMIT, where the models come from

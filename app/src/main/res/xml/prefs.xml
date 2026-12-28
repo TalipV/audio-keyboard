@@ -146,30 +146,34 @@
         <ListPreference app:defaultValue="venice" app:entries="@array/service_entries"
             app:entryValues="@array/service_values" app:iconSpaceReserved="false" app:key="service"
             app:title="@string/pref_service" />
-        <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_venice_key_hint"
-            app:iconSpaceReserved="false" app:key="venice_key" app:title="@string/pref_venice_key" />
-        <Preference app:iconSpaceReserved="false" app:key="venice_get_key" app:persistent="false"
-            app:summary="@string/pref_venice_get_key_summary" app:title="@string/pref_venice_get_key">
-            <intent android:action="android.intent.action.VIEW" android:data="https://venice.ai/settings/api" />
-        </Preference>
-        <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_openrouter_key_hint"
-            app:iconSpaceReserved="false" app:key="openrouter_key" app:title="@string/pref_openrouter_key" />
-        <Preference app:iconSpaceReserved="false" app:key="openrouter_get_key" app:persistent="false"
-            app:summary="@string/pref_openrouter_get_key_summary" app:title="@string/pref_openrouter_get_key">
-            <intent android:action="android.intent.action.VIEW" android:data="https://openrouter.ai/settings/keys" />
-        </Preference>
-        <EditTextPreference app:defaultValue="" app:iconSpaceReserved="false"
-            app:key="voice_url" app:title="@string/pref_voice_url" />
-        <EditTextPreference app:defaultValue="" app:iconSpaceReserved="false"
-            app:key="llm_url" app:title="@string/pref_llm_url" />
-        <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_server_key_hint"
-            app:iconSpaceReserved="false" app:key="server_key" app:title="@string/pref_server_key" />
+        <PreferenceCategory app:iconSpaceReserved="false" app:key="section_venice" app:title="@string/section_venice">
+            <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_venice_key_hint"
+                app:iconSpaceReserved="false" app:key="venice_key" app:title="@string/pref_venice_key" />
+            <Preference app:iconSpaceReserved="false" app:key="venice_get_key" app:persistent="false"
+                app:summary="@string/pref_venice_get_key_summary" app:title="@string/pref_venice_get_key">
+                <intent android:action="android.intent.action.VIEW" android:data="https://venice.ai/settings/api" />
+            </Preference>
+        </PreferenceCategory>
+        <PreferenceCategory app:iconSpaceReserved="false" app:key="section_openrouter" app:title="@string/section_openrouter">
+            <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_openrouter_key_hint"
+                app:iconSpaceReserved="false" app:key="openrouter_key" app:title="@string/pref_openrouter_key" />
+            <Preference app:iconSpaceReserved="false" app:key="openrouter_get_key" app:persistent="false"
+                app:summary="@string/pref_openrouter_get_key_summary" app:title="@string/pref_openrouter_get_key">
+                <intent android:action="android.intent.action.VIEW" android:data="https://openrouter.ai/settings/keys" />
+            </Preference>
+        </PreferenceCategory>
+        <PreferenceCategory app:iconSpaceReserved="false" app:key="section_server" app:title="@string/service_server">
+            <EditTextPreference app:defaultValue="" app:iconSpaceReserved="false"
+                app:key="voice_url" app:title="@string/pref_voice_url" />
+            <EditTextPreference app:defaultValue="" app:iconSpaceReserved="false"
+                app:key="llm_url" app:title="@string/pref_llm_url" />
+            <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_server_key_hint"
+                app:iconSpaceReserved="false" app:key="server_key" app:title="@string/pref_server_key" />
+        </PreferenceCategory>
         <PreferenceCategory app:iconSpaceReserved="false" app:title="@string/pref_voice_test">
             <Preference app:iconSpaceReserved="false" app:key="voice_test" app:title="@string/pref_screen_voice" />
             <Preference app:iconSpaceReserved="false" app:key="llm_test" app:title="@string/pref_screen_ai" />
         </PreferenceCategory>
-        <!-- One row per language, added in code (SpeechPacks). -->
-        <PreferenceCategory app:iconSpaceReserved="false" app:key="phone_voice" app:title="@string/pref_cat_phone_voice" />
         <PreferenceCategory app:iconSpaceReserved="false" app:title="@string/pref_cat_models">
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="voice_model" app:title="@string/pref_voice_model" />
@@ -185,6 +189,11 @@
                     android:targetPackage="dev.yazin.keyboard" />
             </Preference>
         </PreferenceCategory>
+        <!-- One row per language is added above the test in code (SpeechPacks). -->
+        <PreferenceScreen app:iconSpaceReserved="false" app:key="screen_phone_voice" app:title="@string/pref_screen_phone_voice">
+            <Preference app:iconSpaceReserved="false" app:key="phone_voice_test" app:order="100" app:persistent="false"
+                app:summary="@string/voice_status_phone" app:title="@string/phone_voice_test" />
+        </PreferenceScreen>
     </PreferenceScreen>
 
     <PreferenceScreen app:icon="@drawable/ic_pref_clipboard" app:key="screen_clipboard"

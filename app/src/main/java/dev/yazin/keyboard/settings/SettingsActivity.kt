@@ -18,7 +18,6 @@ import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
@@ -113,6 +112,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         private var llmModels: List<String>? = null
         /** The screen-context steps, open until the service is on. */
         private var screenSetup: AlertDialog? = null
+        private val packsListener: () -> Unit = { showPacks() }
 
         // Settings → Backup: Android's file picker chooses where the backup goes and which one comes back.
         private val exportBackup = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -191,6 +191,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
             findPreference<Preference>("voice_test")?.setOnPreferenceClickListener {
                 testConnection()
+                true
+            }
+            findPreference<Preference>("phone_voice_test")?.setOnPreferenceClickListener {
+                testConnection(::phoneReport)
                 true
             }
             findPreference<Preference>("about")?.let { p ->
@@ -318,10 +322,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             for (key in listOf("voice_model", "venice_voice_model")) findPreference<ListPreference>(key)?.let { p ->
                 p.value = p.sharedPreferences?.getString(key, "")
             }
-            if (findPreference<Preference>("service") != null) {
-                showService()
+            if (findPreference<Preference>("service") != null) showService()
+            if (findPreference<Preference>("screen_phone_voice") != null) {
                 showPacks()
-                SpeechPacks.listener = ::showPacks
+                SpeechPacks.listener = packsListener
             }
             // Back from the AI service screen, which may have changed what dictation can send.
             findPreference<Preference>("voice_hotwords")?.let { p ->
@@ -332,21 +336,29 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
 
         override fun onPause() {
-            if (findPreference<Preference>("service") != null) SpeechPacks.listener = null
+            if (SpeechPacks.listener === packsListener) SpeechPacks.listener = null // the next screen may have set its own already
             super.onPause()
         }
 
-        /** The rows under "On this phone": each language to download, on its way, or to delete; then the lists that offer them. */
+        /**
+         * TinyASR's own screen: each language to download, on its way, or to delete. On the AI service screen, the row that
+         * opens it and the lists that offer TinyASR.
+         */
         private fun showPacks() {
-            val category = findPreference<PreferenceCategory>("phone_voice") ?: return
+            val category = findPreference<PreferenceScreen>("screen_phone_voice") ?: return
             category.isVisible = TinyAsr.available
             if (!TinyAsr.available) return
             val ctx = requireContext()
-            for (pack in TinyAsr.PACKS) {
+            val installed = SpeechPacks.installed(ctx)
+            category.summary = if (installed.isEmpty()) getString(R.string.phone_voice_none)
+                else getString(R.string.phone_voice_some, installed.joinToString(", ") { SpeechPacks.name(it) })
+            findPreference<Preference>("phone_voice_test")?.isVisible = installed.isNotEmpty()
+            TinyAsr.PACKS.forEachIndexed { i, pack ->
                 val key = "phone_voice_" + pack.language
                 val row = category.findPreference<Preference>(key) ?: Preference(ctx).also {
                     it.key = key
                     it.isPersistent = false
+                    it.order = i
                     it.isIconSpaceReserved = false
                     it.title = SpeechPacks.name(pack)
                     it.setOnPreferenceClickListener { tapped(pack); true }
@@ -356,7 +368,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 val error = SpeechPacks.error(pack)
                 row.summary = when {
                     percent != null -> getString(R.string.phone_voice_loading, percent)
-                    SpeechPacks.installed(ctx, pack) -> getString(R.string.phone_voice_installed)
+                    pack in installed -> getString(R.string.phone_voice_installed)
                     error != null -> getString(R.string.phone_voice_failed, error)
                     else -> getString(R.string.phone_voice_missing, pack.megabytes)
                 }
@@ -377,9 +389,9 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 .setPositiveButton(R.string.clip_delete) { _, _ ->
                     SpeechPacks.delete(ctx, pack)
                     if (last) {
-                        for (key in listOf("voice_model", "venice_voice_model")) findPreference<ListPreference>(key)?.let { if (it.value == TinyAsr.MODEL) it.value = "" }
-                        showPacks()
-                        showService()
+                        // The lists are on the AI service screen, which reads these again when it comes back.
+                        val sp = preferenceManager.sharedPreferences
+                        for (key in listOf("voice_model", "venice_voice_model")) if (sp?.getString(key, "") == TinyAsr.MODEL) sp.edit().putString(key, "").apply()
                     }
                 }
                 .setNegativeButton(android.R.string.cancel, null).show()
@@ -408,10 +420,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         private fun showService() {
             val prefs = Prefs(requireContext())
             val venice = prefs.backend == Backend.VENICE
-            for (key in listOf("venice_key", "openrouter_key", "venice_voice_model", "venice_llm_model")) findPreference<Preference>(key)?.isVisible = venice
-            for (key in listOf("voice_url", "llm_url", "server_key", "voice_model", "llm_model")) findPreference<Preference>(key)?.isVisible = !venice
-            findPreference<Preference>("venice_get_key")?.isVisible = venice && prefs.apiKey.isEmpty()
-            findPreference<Preference>("openrouter_get_key")?.isVisible = venice && prefs.openRouterKey.isEmpty()
+            for (key in listOf("section_venice", "section_openrouter", "venice_voice_model", "venice_llm_model")) findPreference<Preference>(key)?.isVisible = venice
+            for (key in listOf("section_server", "voice_model", "llm_model")) findPreference<Preference>(key)?.isVisible = !venice
+            findPreference<Preference>("venice_get_key")?.isVisible = prefs.apiKey.isEmpty()
+            findPreference<Preference>("openrouter_get_key")?.isVisible = prefs.openRouterKey.isEmpty()
             if (venice) checkVenice() else {
                 checkServer()
                 checkLlm()
@@ -626,14 +638,14 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             ClipFile.save(ctx)
         }
 
-        private fun testConnection() {
+        private fun testConnection(report: (Prefs, (String) -> ByteArray) -> String = ::connectionReport) {
             val ctx = requireContext()
             val prefs = Prefs(ctx)
             val dialog = AlertDialog.Builder(ctx).setTitle(R.string.pref_voice_test).setMessage(R.string.voice_test_running)
                 .setPositiveButton(android.R.string.ok, null).show()
             Thread {
-                val report = connectionReport(prefs) { name -> ctx.assets.open("voice/$name").use { it.readBytes() } }
-                activity?.runOnUiThread { if (dialog.isShowing) dialog.setMessage(report) }
+                val result = report(prefs) { name -> ctx.assets.open("voice/$name").use { it.readBytes() } }
+                activity?.runOnUiThread { if (dialog.isShowing) dialog.setMessage(result) }
             }.start()
         }
     }

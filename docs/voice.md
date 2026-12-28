@@ -205,7 +205,7 @@ OpenRouter also answers 402 while there is credit: with a small balance it frees
 
 ### TinyASR on the phone (2026-12-28)
 
-Speech model `tinyasr` (`TinyAsr`, `TinyAsrClient`): Telegram's library runs in the keyboard's process, whichever service is chosen; ✦ still uses the service. German, English and Arabic are downloaded one by one from the library's repository at a pinned commit, checked by SHA-256, into `no_backup/tinyasr`. The model is offered once a language is there. It takes exactly one language, the likeliest of the request; a language without its download fails with a message, and is never sent to a service instead. A model stays in memory for a minute after the last use. It takes word hints, unlike Venice. Published FLEURS word error rates: German 7.7, English 7.8, Arabic 5.0 (Whisper large-v3: 3.9, 4.1, 9.3).
+Speech model `tinyasr` (`TinyAsr`, `TinyAsrClient`): Telegram's library runs in the keyboard's process, whichever service is chosen; ✦ still uses the service. German, English and Arabic are downloaded one by one from the library's repository at a pinned commit, checked by SHA-256, into `no_backup/tinyasr`. The model is offered once a language is there. It takes exactly one language, the likeliest of the request; a language without its download fails with a message, and is never sent to a service instead. A model stays in memory for a minute after the last use. It takes word hints, unlike Venice. The languages have their own page, Settings → AI service → TinyASR language packages. The owner tried them on the phone on 2026-12-28 and is likely to stay with them. Published FLEURS word error rates: German 7.7, English 7.8, Arabic 5.0 (Whisper large-v3: 3.9, 4.1, 9.3).
 
 ### Comparing models
 
