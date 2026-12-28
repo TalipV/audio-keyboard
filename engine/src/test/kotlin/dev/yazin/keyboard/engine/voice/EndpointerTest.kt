@@ -48,6 +48,12 @@ class EndpointerTest {
         assertNull(e.finish())
     }
 
+    @Test fun dictationPiecesCutsAtPauses() {
+        assertEquals(2, dictationPieces(noise(500) + syllables(2_000) + noise(900) + syllables(2_000) + noise(300)).size)
+        assertEquals(1, dictationPieces(noise(500) + syllables(2_000) + noise(300) + syllables(2_000) + noise(300)).size)
+        assertTrue(dictationPieces(noise(3_000)).isEmpty())
+    }
+
     @Test fun aClickIsNotSpeech() {
         val events = Endpointer().feed(noise(500), tone(40), noise(6_000))
         assertTrue(Endpointer.Event.SpeechStarted !in events)

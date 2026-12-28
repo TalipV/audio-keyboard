@@ -587,7 +587,7 @@ class KeyboardService : InputMethodService(), Editor.Host {
         learning = mode.learning
         voiceTarget = fieldTargets.start(info.packageName, info.fieldId, sameField)
         view?.showMic = !mode.password // Gboard hides the mic in password fields (§7.5)
-        view?.showSpark = !mode.password && learning // AI orb spec §2: never in password or incognito fields
+        view?.showSpark = prefs.aiButton && !mode.password && learning // AI orb spec §2: never in password or incognito fields
         // Sign-in fields always get the key (and the provider's chips in the strip); elsewhere only if the owner asked.
         passwordApp = if (InputModes.login(mode, info.hintText) || prefs.passwordKeyAlways) launchablePasswordApp() else null
         view?.showPasswords = passwordApp != null

@@ -167,3 +167,11 @@ class Endpointer(private val config: EndpointConfig = EndpointConfig()) {
         const val LEVEL_RANGE_DB = 30f
     }
 }
+
+/** [pcm] cut into the pieces dictation would send, one request each. */
+fun dictationPieces(pcm: ShortArray, frame: Int = 320): List<ShortArray> {
+    val endpointer = Endpointer()
+    val cut = (0 until pcm.size / frame).flatMap { endpointer.accept(pcm.copyOfRange(it * frame, (it + 1) * frame)) }
+        .filterIsInstance<Endpointer.Event.Chunk>().map { it.pcm }
+    return cut + listOfNotNull(endpointer.finish())
+}

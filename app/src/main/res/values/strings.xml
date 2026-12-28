@@ -320,4 +320,27 @@ Import (menu) reads a text file with one shortcut per line: the shortcut, a tab 
     <string name="pref_cat_models">Models</string>
     <string name="pref_llm_model_recommended">Recommended (%1$s)</string>
     <string name="pref_voice_hotwords_venice">Not available with Venice AI: it ignores word hints</string>
+    <string name="pref_ai_button">Show the ✦ button</string>
+    <string name="pref_ai_button_summary">The AI symbol beside the microphone. Voice typing works without it.</string>
+    <string name="compare_title">Compare speech models</string>
+    <string name="pref_voice_compare_summary">Record yourself once and see how well and how fast each model types it</string>
+    <string name="compare_intro">Say a few sentences the way you usually dictate, with pauses. The recording goes to the AI service once per row, is never saved on this phone, and is gone when you leave this page.\n\nOnly the speech model matters for dictation. The language model is used only by ✦.</string>
+    <string name="compare_language">Spoken language</string>
+    <string name="compare_scribe">Also ElevenLabs Scribe (⚠ not private: ElevenLabs may keep the recording)</string>
+    <string name="compare_record">Record</string>
+    <string name="compare_stop">Stop (%1$d s)</string>
+    <string name="compare_again">Measure again</string>
+    <string name="compare_as_now">as the keyboard does it now (%1$d parts, language not told)</string>
+    <string name="compare_auto">whole recording, language not told</string>
+    <string name="compare_named">whole recording, language: %1$s</string>
+    <string name="compare_as_now_one">as the keyboard does it now (%1$d parts)</string>
+    <string name="compare_waiting">Waiting…</string>
+    <string name="compare_nothing">(no text)</string>
+    <string name="compare_no_speech">No speech heard. Try again.</string>
+    <string name="compare_no_mic">The microphone can\'t start. Is another app using it?</string>
+    <string name="compare_no_models">No speech model found. Check the AI service settings.</string>
+    <string name="compare_use">Use this model</string>
+    <string name="compare_used">Dictation now uses %1$s</string>
+    <string name="compare_copy">Copy results</string>
+    <string name="compare_copied">Results copied</string>
 </resources>

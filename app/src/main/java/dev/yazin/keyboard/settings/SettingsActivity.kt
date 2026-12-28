@@ -301,6 +301,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             if (ScreenReader.enabled) screenSetup?.dismiss()
             showStyleCount()
             showChatCount()
+            // Back from Compare speech models, which may have chosen another one.
+            for (key in listOf("voice_model", "venice_voice_model")) findPreference<ListPreference>(key)?.let { p ->
+                p.value = p.sharedPreferences?.getString(key, "")
+            }
             // Back from the AI service screen, which may have changed what dictation can send.
             findPreference<Preference>("voice_hotwords")?.let { p ->
                 val venice = Prefs(requireContext()).backend == Backend.VENICE

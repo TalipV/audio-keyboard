@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- German: only the update check so far; everything else falls back to English (values/strings.xml). -->
+<!-- German: only the newer texts so far; everything else falls back to English (values/strings.xml). -->
 <resources>
     <string name="update_title">Update verfügbar</string>
     <string name="update_message">Installiert: %1$s\nNeu: %2$s</string>
@@ -7,4 +7,27 @@
     <string name="update_skip_version">Version überspringen</string>
     <string name="clip_clear_all">Alle löschen</string>
     <string name="clip_clear_all_confirm">Alle Einträge löschen, auch angepinnte?</string>
+    <string name="pref_ai_button">✦-Taste anzeigen</string>
+    <string name="pref_ai_button_summary">Das KI-Symbol neben dem Mikrofon. Die Spracheingabe funktioniert auch ohne.</string>
+    <string name="compare_title">Sprachmodelle vergleichen</string>
+    <string name="pref_voice_compare_summary">Einmal aufnehmen und sehen, wie gut und wie schnell jedes Modell mitschreibt</string>
+    <string name="compare_intro">Sprich ein paar Sätze so, wie du sonst diktierst, mit Pausen. Die Aufnahme geht je Zeile einmal an den KI-Dienst, wird nie auf dem Handy gespeichert und ist weg, sobald du diese Seite verlässt.\n\nFürs Diktieren zählt nur das Sprachmodell („Speech model“). Das „Language model“ nutzt nur ✦.</string>
+    <string name="compare_language">Gesprochene Sprache</string>
+    <string name="compare_scribe">Auch ElevenLabs Scribe (⚠ nicht privat: ElevenLabs darf die Aufnahme evtl. behalten)</string>
+    <string name="compare_record">Aufnehmen</string>
+    <string name="compare_stop">Stopp (%1$d s)</string>
+    <string name="compare_again">Nochmal messen</string>
+    <string name="compare_as_now">wie die Tastatur jetzt (%1$d Teile, Sprache nicht genannt)</string>
+    <string name="compare_auto">ganze Aufnahme, Sprache nicht genannt</string>
+    <string name="compare_named">ganze Aufnahme, Sprache: %1$s</string>
+    <string name="compare_as_now_one">wie die Tastatur jetzt (%1$d Teile)</string>
+    <string name="compare_waiting">Wartet…</string>
+    <string name="compare_nothing">(kein Text)</string>
+    <string name="compare_no_speech">Keine Sprache gehört. Versuch es nochmal.</string>
+    <string name="compare_no_mic">Das Mikrofon startet nicht. Nutzt es gerade eine andere App?</string>
+    <string name="compare_no_models">Kein Sprachmodell gefunden. Prüfe die Einstellungen des KI-Dienstes.</string>
+    <string name="compare_use">Dieses Modell nutzen</string>
+    <string name="compare_used">Diktiert wird jetzt mit %1$s</string>
+    <string name="compare_copy">Ergebnisse kopieren</string>
+    <string name="compare_copied">Ergebnisse kopiert</string>
 </resources>

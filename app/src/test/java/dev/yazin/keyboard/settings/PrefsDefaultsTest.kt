@@ -31,6 +31,9 @@ class PrefsDefaultsTest {
             assertEquals(key, "false", pref(key).getAttributeNS(APP, "defaultValue"))
     }
 
+    @Test
+    fun theAiButtonShowsByDefault() = assertEquals("true", pref("ai_button").getAttributeNS(APP, "defaultValue"))
+
     private companion object {
         const val APP = "http://schemas.android.com/apk/res-auto"
     }

@@ -166,6 +166,8 @@ object Dimens {
     // AI orb (AI orb spec §2): ✦ in the toolbar, and the band that replaces the keys while voice runs.
     const val SPARK_CENTER_FROM_END = 63.1f
     const val SPARK_ICON = 22f
+    /** What ✦ adds to STRIP_END, STRIP_END_WITH_UNDO and UNDO_CENTER_FROM_END. */
+    const val SPARK_ROOM = 40f
     /** The row holding the keyboard chip, the orb and ↶; the app ends at its centre line. */
     const val ORB_BAND = 96f
     /** From the orb's bottom edge to the caption card. */

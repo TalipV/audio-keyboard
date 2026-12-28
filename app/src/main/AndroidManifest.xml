@@ -78,6 +78,14 @@
             android:label="@string/llm_log_title"
             android:theme="@style/Theme.Keyboard.Settings" />
 
+        <!-- Handles rotation itself: the recording lives only in this activity. -->
+        <activity
+            android:name=".settings.CompareActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:label="@string/compare_title"
+            android:theme="@style/Theme.Keyboard.Settings" />
+
         <activity
             android:name=".chat.ChatUnlockActivity"
             android:excludeFromRecents="true"

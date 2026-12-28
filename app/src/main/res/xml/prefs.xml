@@ -97,6 +97,8 @@
         app:title="@string/pref_screen_ai">
         <Preference app:iconSpaceReserved="false" app:key="service_ai" app:persistent="false"
             app:title="@string/pref_screen_service" />
+        <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="ai_button"
+            app:summary="@string/pref_ai_button_summary" app:title="@string/pref_ai_button" />
         <PreferenceCategory app:iconSpaceReserved="false" app:title="@string/pref_cat_screen">
             <Preference app:iconSpaceReserved="false" app:key="screen_context"
                 app:title="@string/pref_screen_context" />
@@ -167,6 +169,11 @@
                 app:key="venice_voice_model" app:title="@string/pref_voice_model" />
             <ListPreference app:defaultValue="" app:iconSpaceReserved="false"
                 app:key="venice_llm_model" app:title="@string/pref_llm_model" />
+            <Preference app:iconSpaceReserved="false" app:key="voice_compare" app:persistent="false"
+                app:summary="@string/pref_voice_compare_summary" app:title="@string/compare_title">
+                <intent android:targetClass="dev.yazin.keyboard.settings.CompareActivity"
+                    android:targetPackage="dev.yazin.keyboard" />
+            </Preference>
         </PreferenceCategory>
     </PreferenceScreen>
 

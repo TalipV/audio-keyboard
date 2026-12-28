@@ -430,7 +430,7 @@ class KeyboardView(
                         stripLongPressed -> Unit
                         showMic && isOnMic(x) -> onVoice(VoiceInput.Start(prompt = false))
                         showSpark && isOnSpark(x) -> onVoice(VoiceInput.Start(prompt = true))
-                        showUndo && !toolbarRevealed && abs(lx - (width - Dimens.UNDO_CENTER_FROM_END * dp)) < (Dimens.UNDO_WIDTH / 2 + 4) * dp -> onUndo()
+                        showUndo && !toolbarRevealed && abs(lx - undoCenterX()) < (Dimens.UNDO_WIDTH / 2 + 4) * dp -> onUndo()
                         lx < Dimens.STRIP_START * dp -> if (stripBusy() && !toolbarRevealed) toolbarRevealed = true else onSettings()
                         clipboardIconVisible() && onSlot(lx, 1) -> onToolbar(ToolbarInput.Clipboard)
                         showPasswords && clipboardIconVisible() && onSlot(lx, 2) -> onToolbar(ToolbarInput.Passwords)
@@ -737,7 +737,13 @@ class KeyboardView(
     private fun mirror(x: Float) = if (barRtl) width - x else x
 
     private fun stripStart() = Dimens.STRIP_START * dp
-    private fun stripEnd() = width - (if (showUndo) Dimens.STRIP_END_WITH_UNDO else Dimens.STRIP_END) * dp
+    private fun stripEnd() = width - ((if (showUndo) Dimens.STRIP_END_WITH_UNDO else Dimens.STRIP_END) - freeSpark()) * dp
+
+    /** Leading → trailing, before [mirror]. */
+    private fun undoCenterX() = width - (Dimens.UNDO_CENTER_FROM_END - freeSpark()) * dp
+
+    /** The room ✦ leaves to the strip while it is hidden. */
+    private fun freeSpark() = if (showSpark) 0f else Dimens.SPARK_ROOM
 
     private fun drawStrip(c: Canvas) {
         val cy = headroom + toolbarHeight / 2
@@ -758,7 +764,7 @@ class KeyboardView(
 
     private fun drawUndo(c: Canvas) {
         val cy = headroom + toolbarHeight / 2
-        val cx = mirror(width - Dimens.UNDO_CENTER_FROM_END * dp)
+        val cx = mirror(undoCenterX())
         rect.set(cx - Dimens.UNDO_WIDTH * dp / 2, cy - Dimens.UNDO_HEIGHT * dp / 2, cx + Dimens.UNDO_WIDTH * dp / 2, cy + Dimens.UNDO_HEIGHT * dp / 2)
         fill.color = colors.letterKey
         c.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, fill)

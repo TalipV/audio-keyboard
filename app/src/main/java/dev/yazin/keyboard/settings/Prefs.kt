@@ -83,6 +83,8 @@ class Prefs(private val context: Context) {
     fun whisper(latinWord: (String) -> Boolean = { false }) = WhisperClient(voiceUrl, apiKey, backend, latinWord)
 
     fun llm(log: ((LlmCall) -> Unit)? = null) = LlmClient(llmUrl, apiKey, backend, log = log)
+    /** ✦ in the toolbar, beside the mic. */
+    val aiButton: Boolean get() = sp.getBoolean("ai_button", true)
     /** Learn from sent messages and send samples with ✦ (writing-style spec §4). */
     val style: Boolean get() = sp.getBoolean("style", false)
     /** Read the visible chat when the keyboard opens and hides in a messaging app (chat memory spec §4.2). */
