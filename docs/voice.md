@@ -197,6 +197,10 @@ Without a detected language or `avg_logprob`, the Speaches checks can't run. Wit
 - **Measured** (the 15 Majed and 6 Samantha clips, with en,ar and ar,en): romanized replies came back in Arabic (Halas → خلاص, Wiinuk → وينو, Bayyib → طيب, Awaki → أوكي, Shlomik → شلوني, Mascuro → مشكور). All 6 English clips were unchanged, each with a single request.
 - **Still wrong:** "Yep" (يب) is a real English word, so it stays. The model itself mishears زين → زجن and تمام → دمام.
 
+### Comparing models
+
+Settings → AI service → Compare speech models records once (in memory only) and sends the recording to each speech model, with and without naming the language. The first row does what dictation does now: cut at pauses of 0.7 s, one request per piece, and with several keyboard languages no language named; its time is the last piece's, the wait after speaking. Scribe is left out unless ticked, as it isn't private.
+
 ### Known limits
 
 - Gulf Arabic that Whisper translates into real English can't be caught on Venice: there are no scores to compare.
