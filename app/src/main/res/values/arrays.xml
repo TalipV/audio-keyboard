@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="service_entries">
-        <item>Venice AI</item>
+        <item>Venice AI and OpenRouter</item>
         <item>My server</item>
     </string-array>
     <string-array name="service_values">
@@ -14,12 +14,14 @@
         <item>openai/whisper-large-v3</item>
         <item>elevenlabs/scribe-v2</item>
         <item>fal-ai/wizper</item>
+        <item>cohere/transcribe-2</item>
     </string-array>
     <!-- What the list shows for venice_voice_models: Scribe is anonymized by Venice, not private. -->
     <string-array name="venice_voice_model_names">
         <item>openai/whisper-large-v3</item>
         <item>elevenlabs/scribe-v2 ⚠ not private</item>
         <item>fal-ai/wizper</item>
+        <item>cohere/transcribe-2 (via OpenRouter)</item>
     </string-array>
     <string-array name="clip_lifetime_entries">
         <item>1 hour</item>

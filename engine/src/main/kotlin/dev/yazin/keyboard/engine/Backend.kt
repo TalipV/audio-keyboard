@@ -18,20 +18,27 @@ enum class Backend(val voiceUrl: String, val llmUrl: String, val voiceModel: Str
      * Venice AI, one key for both. It rejects JSON keys it doesn't know (llama-server's `chat_template_kwargs` is a 400),
      * transcribes only to plain `json` (no language, no segments) and ignores `hotwords`.
      */
-    VENICE("https://api.venice.ai/api", "https://api.venice.ai/api", "openai/whisper-large-v3", "deepseek-v4-1-flash-1214");
+    VENICE("https://api.venice.ai/api", "https://api.venice.ai/api", "openai/whisper-large-v3", "deepseek-v4-1-flash-1214"),
+
+    /**
+     * OpenRouter, for the one speech model Venice doesn't have; not a service of its own in Settings, ✦ never goes here.
+     * Replies are plain `json` like Venice's. Every request asks for a provider that stores nothing (`provider.zdr`).
+     */
+    OPENROUTER("https://openrouter.ai/api", "", "cohere/transcribe-2", "");
 
     companion object {
         /** Shown instead of sending a request Venice would refuse. */
         const val NO_KEY = "Add your Venice API key in Settings → AI service"
+        const val NO_OPENROUTER_KEY = "Add your OpenRouter API key in Settings → AI service"
         /** Shown instead of a request to a server with no address yet. */
         const val NO_SERVER = "Add your server's address in Settings → AI service"
     }
 }
 
-/** What Venice says about a key: one GET, nothing billed. */
+/** What a service says about a key; asking bills nothing. */
 sealed interface Account {
-    /** The key works; the balances left, in USD and in DIEM (Venice's daily credit). */
-    data class Ok(val usd: Double, val diem: Double) : Account
+    /** The key works; the balances left, in USD (null: the key may not read it) and in DIEM (Venice's daily credit). */
+    data class Ok(val usd: Double?, val diem: Double) : Account
     data class Failed(val message: String) : Account
 }
 
@@ -47,6 +54,26 @@ object Venice {
             Account.Failed("Can't reach Venice (${e.javaClass.simpleName})")
         } catch (_: IllegalArgumentException) {
             Account.Failed("Unreadable reply from Venice")
+        }
+    }
+}
+
+object OpenRouter {
+    fun account(baseUrl: String, token: String, connectTimeoutMs: Int = 10_000): Account {
+        if (token.isBlank()) return Account.Failed(Backend.NO_OPENROUTER_KEY)
+        fun get(path: String) = http(baseUrl, "GET", path, token, null, null, connectTimeoutMs, 10_000)
+        return try {
+            val (code, body) = get("/v1/key")
+            if (code != 200) return Account.Failed(failure(code, body, "OpenRouter"))
+            val (creditCode, credits) = get("/v1/credits") // 403 for some keys, which still work
+            val data = if (creditCode == 200) (Json.parse(credits) as? Map<*, *>)?.get("data") as? Map<*, *> else null
+            val bought = (data?.get("total_credits") as? Number)?.toDouble()
+            val used = (data?.get("total_usage") as? Number)?.toDouble()
+            Account.Ok(if (bought != null && used != null) bought - used else null, 0.0)
+        } catch (e: IOException) {
+            Account.Failed("Can't reach OpenRouter (${e.javaClass.simpleName})")
+        } catch (_: IllegalArgumentException) {
+            Account.Failed("Unreadable reply from OpenRouter")
         }
     }
 }
@@ -90,7 +117,7 @@ internal fun http(
  * server's message: llama-server's {"error":{"message":…}}, Speaches' {"detail":…}, Venice's {"error":…} and its
  * {"error":"Invalid request parameters","issues":[{"message":…}]}, where the issues say what was wrong.
  */
-internal fun failure(code: Int, body: String): String {
+internal fun failure(code: Int, body: String, service: String = "Venice"): String {
     val json = try { Json.parse(body) as? Map<*, *> } catch (_: IllegalArgumentException) { null }
     val error = json?.get("error")
     val issues = (json?.get("issues") as? List<*>)?.mapNotNull { (it as? Map<*, *>)?.get("message") as? String }.orEmpty()
@@ -101,7 +128,7 @@ internal fun failure(code: Int, body: String): String {
     return when {
         code == 401 -> "API key not accepted"
         code == 402 && message == "Authentication required" -> "No API key" // Venice's answer to a request without one
-        code == 402 -> "Venice account has no credit"
+        code == 402 -> "$service account has no credit"
         else -> "HTTP $code" + (message?.let { ": $it" } ?: "")
     }
 }

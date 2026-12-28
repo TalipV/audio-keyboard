@@ -14,7 +14,7 @@ object SettingsBackup {
     const val VERSION = 1
 
     /** Never written to or read from a backup. */
-    val SECRET = setOf("venice_key", "server_key")
+    val SECRET = setOf("venice_key", "openrouter_key", "server_key")
 
     data class Backup(
         /** Settings by key: Boolean, String, Int, Long, Float or Set<String>, as Android's SharedPreferences hold them. */

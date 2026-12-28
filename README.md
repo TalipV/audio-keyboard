@@ -83,7 +83,8 @@ And it's private by design: nothing goes to Google, there's no analytics, and th
 My Board was built for one person who cared a lot about what leaves his phone. That shows.
 
 - **No Google, no analytics, no ads.** The only network calls are to the AI service you configure.
-- **You pick the AI.** [Venice AI](https://venice.ai) (private models that don't keep what you send) or your own
+- **You pick the AI.** [Venice AI](https://venice.ai) (private models that don't keep what you send), optionally
+  [OpenRouter](https://openrouter.ai) for the speech model Cohere Transcribe 2 (zero data retention enforced), or your own
   OpenAI-compatible servers (for example [Speaches](https://github.com/speaches-ai/speaches) and
   [llama.cpp's server](https://github.com/ggml-org/llama.cpp)) on your own network.
 - **Off until you turn it on.** Learning how you write, remembering chats, waiting replies and the debug log all start
@@ -143,6 +144,8 @@ installing the other.
 1. Open **My Board** and follow the three steps: enable it, switch to it, allow the microphone.
 2. Tap **Turn on AI writing** and pick your service under **AI service**:
    - **Venice AI:** paste an API key from [venice.ai/settings/api](https://venice.ai/settings/api).
+     For the speech model `cohere/transcribe-2`, also paste one from
+     [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys).
    - **My server:** enter the addresses of your speech-to-text and chat servers (any OpenAI-compatible
      `/v1/audio/transcriptions` and `/v1/chat/completions`).
 3. Turn on **Read the screen for ✦** for context-aware writing, then **Learn how I write**, **Remember chats** and

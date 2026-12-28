@@ -18,6 +18,7 @@ class SettingsBackupTest {
         "some_float" to 1.1f,
         "venice_key" to "sk-secret",
         "server_key" to "also-secret",
+        "openrouter_key" to "sk-or-secret",
     )
     private val backup = SettingsBackup.Backup(
         prefs,
@@ -38,7 +39,7 @@ class SettingsBackupTest {
 
     @Test fun apiKeysNeverReachTheFile() {
         val text = SettingsBackup.write(backup)
-        assertFalse(text.contains("sk-secret") || text.contains("also-secret") || text.contains("venice_key"))
+        assertFalse(text.contains("sk-secret") || text.contains("also-secret") || text.contains("sk-or-secret") || text.contains("venice_key"))
     }
 
     @Test fun keysSmuggledIntoAFileAreIgnored() {

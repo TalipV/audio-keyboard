@@ -204,10 +204,10 @@ class CompareActivity : AppCompatActivity() {
         val mine = ++run
         val todo = rows
         again.isEnabled = false
-        val client = prefs.whisper { word -> Lang.values().any { !it.rtl && engine.isWord(it, word) } }
         Thread({
             for (row in todo) {
                 if (run != mine) return@Thread
+                val client = prefs.whisper(row.model) { word -> Lang.values().any { !it.rtl && engine.isWord(it, word) } }
                 client.preload(row.model)
                 var ms = 0L
                 var failed: String? = null

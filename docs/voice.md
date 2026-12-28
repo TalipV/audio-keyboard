@@ -197,6 +197,10 @@ Without a detected language or `avg_logprob`, the Speaches checks can't run. Wit
 - **Measured** (the 15 Majed and 6 Samantha clips, with en,ar and ar,en): romanized replies came back in Arabic (Halas → خلاص, Wiinuk → وينو, Bayyib → طيب, Awaki → أوكي, Shlomik → شلوني, Mascuro → مشكور). All 6 English clips were unchanged, each with a single request.
 - **Still wrong:** "Yep" (يب) is a real English word, so it stays. The model itself mishears زين → زجن and تمام → دمام.
 
+### Cohere Transcribe 2 through OpenRouter (2026-12-28)
+
+Venice doesn't have `cohere/transcribe-2`, so that one speech model goes to `https://openrouter.ai/api` with its own key (`Backend.OPENROUTER`). Both keys sit on the same settings page and the chosen speech model decides which is used (`Prefs.voiceBackend`); ✦ stays on Venice. Each request carries `provider: {"zdr":true,"data_collection":"deny"}`, so OpenRouter refuses it rather than use a provider that stores or trains. Replies are plain `json`, handled like Venice's: no scores, no word hints, and the same second try for romanized Arabic. The key row reads `/v1/key`, and the balance from `/v1/credits` when the key may. Not measured yet: speed, and accuracy on the owner's voice.
+
 ### Comparing models
 
 Settings → AI service → Compare speech models records once (in memory only) and sends the recording to each speech model, with and without naming the language. The first row does what dictation does now: cut at pauses of 0.7 s, one request per piece, in the language the keyboard is set to (or none named, with "Dictate in the keyboard's language" off); its time is the last piece's, the wait after speaking. Scribe is left out unless ticked, as it isn't private.

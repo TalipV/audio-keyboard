@@ -29,6 +29,7 @@ import dev.yazin.keyboard.clip.ClipFile
 import dev.yazin.keyboard.a11y.ScreenReader
 import dev.yazin.keyboard.engine.Account
 import dev.yazin.keyboard.engine.Backend
+import dev.yazin.keyboard.engine.OpenRouter
 import dev.yazin.keyboard.engine.Venice
 import dev.yazin.keyboard.engine.llm.LlmResult
 import dev.yazin.keyboard.engine.llm.Prompt
@@ -157,7 +158,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
                 p.setOnPreferenceChangeListener { _, _ -> view?.post(::showService); true } // once the choice is saved
             }
-            for (key in listOf("venice_key", "server_key")) findPreference<EditTextPreference>(key)?.let { p ->
+            for (key in listOf("venice_key", "openrouter_key", "server_key")) findPreference<EditTextPreference>(key)?.let { p ->
                 p.setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD } // setSingleLine() would unmask it
                 p.setOnPreferenceChangeListener { _, _ -> view?.post(::showService); true }
             }
@@ -205,11 +206,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 true
             }
             // The speech model, with a warning when it isn't one of Venice's private models.
-            findPreference<ListPreference>("venice_voice_model")?.summaryProvider =
-                Preference.SummaryProvider<ListPreference> { p ->
-                    val model = p.value.orEmpty().ifEmpty { Backend.VENICE.voiceModel }
-                    if (model in VENICE_NOT_PRIVATE) getString(R.string.pref_voice_model_not_private, model) else model
+            findPreference<ListPreference>("venice_voice_model")?.let { p ->
+                p.summaryProvider = Preference.SummaryProvider<ListPreference> { lp ->
+                    val model = lp.value.orEmpty().ifEmpty { Backend.VENICE.voiceModel }
+                    when (model) {
+                        in VENICE_NOT_PRIVATE -> getString(R.string.pref_voice_model_not_private, model)
+                        Backend.OPENROUTER.voiceModel -> getString(R.string.pref_voice_model_openrouter, model)
+                        else -> model
+                    }
                 }
+                p.setOnPreferenceChangeListener { _, _ -> view?.post(::showService); true } // it may need the other key
+            }
             findPreference<SwitchPreferenceCompat>("clipboard_screenshots")?.setOnPreferenceChangeListener { _, on ->
                 val ctx = requireContext()
                 if (on == true && !dev.yazin.keyboard.clip.ScreenshotWatcher.allowed(ctx)) {
@@ -288,7 +295,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 true
             }
             if (savedInstanceState == null && arguments?.getBoolean(EXTRA_SCREEN_SETUP) == true && !ScreenReader.enabled) showScreenSetup()
-            if (findPreference<Preference>("service") != null) showService()
         }
 
         override fun onResume() {
@@ -305,6 +311,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             for (key in listOf("voice_model", "venice_voice_model")) findPreference<ListPreference>(key)?.let { p ->
                 p.value = p.sharedPreferences?.getString(key, "")
             }
+            if (findPreference<Preference>("service") != null) showService()
             // Back from the AI service screen, which may have changed what dictation can send.
             findPreference<Preference>("voice_hotwords")?.let { p ->
                 val venice = Prefs(requireContext()).backend == Backend.VENICE
@@ -313,7 +320,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
         }
 
-        /** "Venice AI", or "My server · mybox". */
+        /** "Venice AI and OpenRouter", or "My server · mybox". */
         private fun serviceName(): String {
             val prefs = Prefs(requireContext())
             if (prefs.backend == Backend.VENICE) return getString(R.string.service_venice)
@@ -324,58 +331,62 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         private fun showService() {
             val prefs = Prefs(requireContext())
             val venice = prefs.backend == Backend.VENICE
-            for (key in listOf("venice_key", "venice_voice_model", "venice_llm_model")) findPreference<Preference>(key)?.isVisible = venice
+            for (key in listOf("venice_key", "openrouter_key", "venice_voice_model", "venice_llm_model")) findPreference<Preference>(key)?.isVisible = venice
             for (key in listOf("voice_url", "llm_url", "server_key", "voice_model", "llm_model")) findPreference<Preference>(key)?.isVisible = !venice
             findPreference<Preference>("venice_get_key")?.isVisible = venice && prefs.apiKey.isEmpty()
+            findPreference<Preference>("openrouter_get_key")?.isVisible = venice && prefs.openRouterKey.isEmpty()
             if (venice) checkVenice() else {
                 checkServer()
                 checkLlm()
             }
         }
 
-        /** Live status for Venice: one key check fills the key row and both test rows. The model list needs no key. */
+        /** Live status for both keys: each check fills its key's row, and the test row of what uses that key. The model list needs no key. */
         private fun checkVenice() {
             val prefs = Prefs(requireContext())
             val key = prefs.apiKey
-            val keyRow = findPreference<Preference>("venice_key") ?: return
+            val routerKey = prefs.openRouterKey
+            val speech = prefs.voiceBackend()
+            val client = prefs.llm()
             val voice = findPreference<Preference>("voice_test")
             val llm = findPreference<Preference>("llm_test")
-            val client = prefs.llm()
-            if (key.isEmpty()) {
-                keyRow.summary = getString(R.string.venice_key_unset)
-                listOfNotNull(voice, llm).forEach { it.summary = getString(R.string.venice_status_no_key) }
-            } else {
-                keyRow.summary = getString(R.string.venice_key_checking, masked(key))
-                listOfNotNull(voice, llm).forEach { it.summary = getString(R.string.voice_status_checking) }
-            }
+            fun waiting(key: String, unset: Int) = if (key.isEmpty()) getString(unset) else getString(R.string.venice_key_checking, masked(key))
+            findPreference<Preference>("venice_key")?.summary = waiting(key, R.string.venice_key_unset)
+            findPreference<Preference>("openrouter_key")?.summary = waiting(routerKey, R.string.openrouter_key_unset)
+            listOfNotNull(voice, llm).forEach { it.summary = getString(R.string.voice_status_checking) }
             Thread {
-                val account = if (key.isEmpty()) null else Venice.account(prefs.llmUrl, key)
+                val venice = Venice.account(Backend.VENICE.llmUrl, key)
+                val router = OpenRouter.account(Backend.OPENROUTER.voiceUrl, routerKey)
                 val models = runCatching { client.models() }.getOrNull()
                 activity?.runOnUiThread {
-                    if (!isAdded || Prefs(requireContext()).run { backend != Backend.VENICE || apiKey != key }) return@runOnUiThread // a newer check is coming
+                    val now = context?.let(::Prefs) ?: return@runOnUiThread
+                    if (now.backend != Backend.VENICE || now.apiKey != key || now.openRouterKey != routerKey || now.voiceBackend() != speech)
+                        return@runOnUiThread // a newer check is coming
                     llmModels = models
                     findPreference<ListPreference>("venice_llm_model")?.let { showLlmModels(it); it.summaryProvider = it.summaryProvider }
-                    findPreference<Preference>("venice_get_key")?.isVisible = account !is Account.Ok
-                    when (account) {
-                        null -> {}
-                        is Account.Ok -> {
-                            val credit = when {
-                                account.usd > 0 -> "$" + "%.2f".format(Locale.US, account.usd)
-                                account.diem > 0 -> "%.2f DIEM".format(Locale.US, account.diem)
-                                else -> null
-                            }
-                            keyRow.summary = credit?.let { getString(R.string.venice_key_ok, masked(key), it) }
-                                ?: getString(R.string.venice_key_no_credit, masked(key))
-                            voice?.summary = getString(R.string.voice_status_ok)
-                            llm?.summary = getString(R.string.llm_status_ok)
-                        }
-                        is Account.Failed -> {
-                            keyRow.summary = getString(R.string.venice_key_failed, masked(key), account.message)
-                            listOfNotNull(voice, llm).forEach { it.summary = account.message }
-                        }
-                    }
+                    findPreference<Preference>("venice_get_key")?.isVisible = venice !is Account.Ok
+                    findPreference<Preference>("openrouter_get_key")?.isVisible = router !is Account.Ok
+                    if (key.isNotEmpty()) findPreference<Preference>("venice_key")?.summary = keyStatus(key, venice, "venice.ai")
+                    if (routerKey.isNotEmpty()) findPreference<Preference>("openrouter_key")?.summary = keyStatus(routerKey, router, "openrouter.ai")
+                    val forVoice = if (speech == Backend.OPENROUTER) router else venice
+                    voice?.summary = (forVoice as? Account.Failed)?.message ?: getString(R.string.voice_status_ok)
+                    llm?.summary = (venice as? Account.Failed)?.message ?: getString(R.string.llm_status_ok)
                 }
             }.start()
+        }
+
+        /** A checked key's row: works and the credit left, or why not. */
+        private fun keyStatus(key: String, account: Account, site: String): String = when (account) {
+            is Account.Failed -> getString(R.string.venice_key_failed, masked(key), account.message)
+            is Account.Ok -> {
+                val usd = account.usd
+                when {
+                    usd == null -> getString(R.string.venice_key_works, masked(key))
+                    usd > 0 -> getString(R.string.venice_key_ok, masked(key), "$" + "%.2f".format(Locale.US, usd))
+                    account.diem > 0 -> getString(R.string.venice_key_ok, masked(key), "%.2f DIEM".format(Locale.US, account.diem))
+                    else -> getString(R.string.venice_key_no_credit, masked(key), site)
+                }
+            }
         }
 
         /** Enough of a key to tell which one is saved. */
@@ -566,7 +577,7 @@ fun imeId(context: Context): String = ComponentName(context, KeyboardService::cl
 fun languagesIntent(context: Context): Intent =
     Intent(Settings.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS).putExtra(Settings.EXTRA_INPUT_METHOD_ID, imeId(context))
 
-/** Settings → Test connection (spec §7.4): /health (Venice: the key), /v1/models, then both bundled clips, with round-trip times. */
+/** Settings → Test connection (spec §7.4): /health (Venice, OpenRouter: the key), /v1/models, then both bundled clips, with round-trip times. */
 private fun connectionReport(prefs: Prefs, clip: (String) -> ByteArray): String {
     val url = prefs.voiceUrl
     val settingsModel = prefs.voiceModel
@@ -575,9 +586,12 @@ private fun connectionReport(prefs: Prefs, clip: (String) -> ByteArray): String 
     fun ms(t0: Long) = (System.nanoTime() - t0) / 1_000_000
     try {
         var t0 = System.nanoTime()
-        if (prefs.backend == Backend.VENICE) {
-            (Venice.account(url, prefs.apiKey) as? Account.Failed)?.let { return it.message }
-            lines += "Venice: OK · ${ms(t0)} ms"
+        val to = prefs.voiceBackend()
+        if (to != Backend.SERVER) {
+            val router = to == Backend.OPENROUTER
+            val account = if (router) OpenRouter.account(url, prefs.openRouterKey) else Venice.account(url, prefs.apiKey)
+            (account as? Account.Failed)?.let { return it.message }
+            lines += "${if (router) "OpenRouter" else "Venice"}: OK · ${ms(t0)} ms"
         } else {
             if (!client.health()) return "Server answered, but isn't healthy"
             lines += "Server: OK · ${ms(t0)} ms"

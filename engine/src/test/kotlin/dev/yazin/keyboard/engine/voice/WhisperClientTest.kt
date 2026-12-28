@@ -2,7 +2,9 @@ package dev.yazin.keyboard.engine.voice
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import dev.yazin.keyboard.engine.Account
 import dev.yazin.keyboard.engine.Backend
+import dev.yazin.keyboard.engine.OpenRouter
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -339,6 +341,43 @@ class WhisperClientTest {
             handler = { reply(it, code, body) }
             assertEquals(Outcome.Failed(want), venice().transcribe(wav, req))
         }
+    }
+
+    private fun openRouter(token: String = "sk-or-1") = WhisperClient(url, token, Backend.OPENROUTER)
+
+    @Test fun openRouterIsToldToStoreNothing() {
+        handler = { reply(it, 200, """{"text":"Hallo zusammen","usage":{"seconds":1.2,"cost":0.00003}}""") }
+        assertEquals(Outcome.Text("Hallo zusammen"), openRouter().transcribe(wav, req.copy(model = "cohere/transcribe-2", language = "de")))
+        val (call, body) = requests.single()
+        assertEquals("POST /v1/audio/transcriptions", call)
+        assertEquals("Bearer sk-or-1", auth.single())
+        assertTrue(body.contains("name=\"provider\"\r\n\r\n{\"zdr\":true,\"data_collection\":\"deny\"}\r\n"))
+        assertTrue(body.contains("name=\"language\"\r\n\r\nde\r\n"))
+        assertTrue(body.contains("name=\"response_format\"\r\n\r\njson\r\n"))
+        for (f in listOf("prompt", "hotwords", "temperature")) assertTrue(f, !body.contains("name=\"$f\""))
+        requests.clear()
+        venice().transcribe(wav, req.copy(model = "fal-ai/wizper", language = "de"))
+        assertTrue(!requests.single().second.contains("name=\"provider\"")) // Venice refuses fields it doesn't know
+    }
+
+    @Test fun openRouterProblemsNameOpenRouter() {
+        assertEquals(Outcome.Failed(Backend.NO_OPENROUTER_KEY), openRouter(" ").transcribe(wav, req))
+        assertTrue(requests.isEmpty())
+        handler = { reply(it, 402, """{"error":{"message":"Insufficient credits","code":402}}""") }
+        assertEquals(Outcome.Failed("OpenRouter account has no credit"), openRouter().transcribe(wav, req))
+        handler = { reply(it, 404, """{"error":{"message":"No endpoints found matching your data policy","code":404}}""") }
+        assertEquals(Outcome.Failed("HTTP 404: No endpoints found matching your data policy"), openRouter().transcribe(wav, req))
+    }
+
+    @Test fun theOpenRouterKeyCheckGivesTheCreditWhenTheKeyMayReadIt() {
+        var credits = 200 to """{"data":{"total_credits":10,"total_usage":2.5}}"""
+        handler = { if (it.requestURI.path == "/v1/key") reply(it, 200, """{"data":{"label":"sk-or"}}""") else reply(it, credits.first, credits.second) }
+        assertEquals(Account.Ok(7.5, 0.0), OpenRouter.account(url, "sk-or-1"))
+        credits = 403 to """{"error":{"message":"Only management keys can fetch credits","code":403}}"""
+        assertEquals(Account.Ok(null, 0.0), OpenRouter.account(url, "sk-or-1"))
+        handler = { reply(it, 401, """{"error":{"message":"User not found.","code":401}}""") }
+        assertEquals(Account.Failed("API key not accepted"), OpenRouter.account(url, "sk-or-1"))
+        assertEquals(Account.Failed(Backend.NO_OPENROUTER_KEY), OpenRouter.account(url, ""))
     }
 
     @Test fun veniceModelsAreItsPrivateSpeechModelsAndHealthChecksTheKey() {

@@ -392,7 +392,7 @@ class VoiceController(private val context: Context, private val host: Host) : Vo
     }
 
     private fun transcribe(wav: ByteArray, chunk: ChunkInfo): Outcome { // queue thread
-        val client = prefs.whisper(host::latinWord)
+        val client = prefs.whisper(latinWord = host::latinWord)
         val model = when (val m = model(client)) {
             is Outcome.Text -> m.text
             else -> return m // an outage waits; a settings mistake shows Retry / Discard

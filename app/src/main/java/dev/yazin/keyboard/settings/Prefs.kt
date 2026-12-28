@@ -63,8 +63,13 @@ class Prefs(private val context: Context) {
     /** The key for [backend]'s requests; "" sends none. */
     val apiKey: String get() = sp.getString(if (venice) "venice_key" else "server_key", "")!!.trim()
 
-    val voiceUrl: String get() = if (venice) Backend.VENICE.voiceUrl else sp.getString("voice_url", "")!!.trim()
-    /** Empty means automatic: the server's first speech model (spec §7.2). */
+    /** The key for the speech model in OpenRouter; both keys are kept, and the model decides which one is used. */
+    val openRouterKey: String get() = sp.getString("openrouter_key", "")!!.trim()
+
+    /** Where recordings for [model] go: OpenRouter for its one model, otherwise the chosen service. */
+    fun voiceBackend(model: String = voiceModel): Backend =
+        if (venice && model == Backend.OPENROUTER.voiceModel) Backend.OPENROUTER else backend
+    val voiceUrl: String get() = if (venice) voiceBackend().voiceUrl else sp.getString("voice_url", "")!!.trim()
     /**
      * Venice: the speech model chosen in Settings, Whisper when none is or the choice is no longer offered (NVIDIA's
      * Parakeet was removed); a server: its model, blank for the server's own.
@@ -81,8 +86,11 @@ class Prefs(private val context: Context) {
     /** Empty means the server's own model (llama-server serves the one it loaded), or Venice's recommended one. */
     val llmModel: String get() = sp.getString(if (venice) "venice_llm_model" else "llm_model", "")!!.trim()
 
-    /** A client for the chosen service; [latinWord] tells it which words are English or German. */
-    fun whisper(latinWord: (String) -> Boolean = { false }) = WhisperClient(voiceUrl, apiKey, backend, latinWord)
+    /** A client for the service that has the speech model [model]; [latinWord] tells it which words are English or German. */
+    fun whisper(model: String = voiceModel, latinWord: (String) -> Boolean = { false }): WhisperClient {
+        val to = voiceBackend(model)
+        return WhisperClient(to.voiceUrl.ifEmpty { voiceUrl }, if (to == Backend.OPENROUTER) openRouterKey else apiKey, to, latinWord)
+    }
 
     fun llm(log: ((LlmCall) -> Unit)? = null) = LlmClient(llmUrl, apiKey, backend, log = log)
     /** ✦ in the toolbar, beside the mic. */

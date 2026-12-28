@@ -147,10 +147,16 @@
             app:entryValues="@array/service_values" app:iconSpaceReserved="false" app:key="service"
             app:title="@string/pref_service" />
         <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_venice_key_hint"
-            app:iconSpaceReserved="false" app:key="venice_key" app:title="@string/pref_api_key" />
+            app:iconSpaceReserved="false" app:key="venice_key" app:title="@string/pref_venice_key" />
         <Preference app:iconSpaceReserved="false" app:key="venice_get_key" app:persistent="false"
             app:summary="@string/pref_venice_get_key_summary" app:title="@string/pref_venice_get_key">
             <intent android:action="android.intent.action.VIEW" android:data="https://venice.ai/settings/api" />
+        </Preference>
+        <EditTextPreference app:defaultValue="" app:dialogMessage="@string/pref_openrouter_key_hint"
+            app:iconSpaceReserved="false" app:key="openrouter_key" app:title="@string/pref_openrouter_key" />
+        <Preference app:iconSpaceReserved="false" app:key="openrouter_get_key" app:persistent="false"
+            app:summary="@string/pref_openrouter_get_key_summary" app:title="@string/pref_openrouter_get_key">
+            <intent android:action="android.intent.action.VIEW" android:data="https://openrouter.ai/settings/keys" />
         </Preference>
         <EditTextPreference app:defaultValue="" app:iconSpaceReserved="false"
             app:key="voice_url" app:title="@string/pref_voice_url" />
